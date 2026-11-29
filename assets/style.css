@@ -217,7 +217,7 @@ legend { font-family: var(--schrift-serif); font-style: italic; padding: 0 var(-
 .werkstatt-leiste .feld--filter { flex-basis: 160px; min-width: 0; }
 .werkstatt-leiste .feld--schalter { flex-basis: 140px; min-width: 0; }
 .werkstatt-leiste .feld--bereich { flex-basis: 200px; min-width: 0; }
-.werkstatt-leiste .feld--gruppe { flex-basis: 320px; min-width: 0; }
+.werkstatt-leiste .feld--gruppe { flex-basis: 360px; min-width: 0; }
 .werkstatt-leiste .filter-felder { display: contents; }
 .werkstatt-leiste .filter-schalter { display: none; }
 .werkstatt-leiste .filter-schalter__knopf { display: none; }
@@ -226,11 +226,13 @@ legend { font-family: var(--schrift-serif); font-style: italic; padding: 0 var(-
 .werkstatt-leiste .schalter-beschriftung { height: 36px; }
 .werkstatt-leiste .feld-titel { display: block; font-size: var(--schrift-groesse-klein); color: var(--farbe-text-sekundaer); margin-bottom: 2px; }
 .werkstatt-leiste .schalter-beschriftung { display: inline-flex; align-items: center; gap: var(--abstand-s); color: var(--farbe-text); font-size: var(--schrift-groesse-basis); }
-.werkstatt-leiste .bereich,
+.werkstatt-leiste .bereich { display: flex; gap: var(--abstand-s); align-items: center; flex-wrap: nowrap; }
+.werkstatt-leiste .bereich input { flex: 1 1 0; min-width: 0; }
+/* Gruppenfilter: die Auswahl „in / nicht in“ so breit wie ihr Text, die Gruppe füllt den Rest;
+   ist es zu eng (Handy), stehen beide untereinander statt abgeschnitten. */
 .werkstatt-leiste .gruppenfilter { display: flex; gap: var(--abstand-s); align-items: center; flex-wrap: wrap; }
-.werkstatt-leiste .bereich input,
-.werkstatt-leiste .gruppenfilter select { flex: 1 1 120px; min-width: 0; }
-.werkstatt-leiste .gruppenfilter select[name=gruppe_modus] { flex: 0 1 130px; }
+.werkstatt-leiste .gruppenfilter select[name=gruppe_modus] { flex: 0 0 auto; width: auto; }
+.werkstatt-leiste .gruppenfilter select[name=filter_gruppe] { flex: 1 1 160px; min-width: 0; }
 
 table.werkliste { width: 100%; border-collapse: collapse; background: var(--farbe-flaeche); }
 table.werkliste th {
@@ -430,7 +432,7 @@ svg { fill: currentColor; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--abstand-m); gap: var(--abstand-m); flex-wrap: wrap; }
 .toolbar-aktionen { display: flex; gap: var(--abstand-s); flex-wrap: wrap; }
 .toolbar__titel { margin: 0; }
-.feld--schmal { max-width: 240px; }
+.feld--schmal select { max-width: 240px; }
 /* Platzhalter tragen hier Inhalt (z. B. den geltenden Standardbegriff): Kontrast wie Hilfetext. */
 ::placeholder { color: var(--farbe-text-sekundaer); opacity: 1; }
 
@@ -484,7 +486,7 @@ table.beschriftungen tr.beschriftung-export td:first-child { padding-left: var(-
     table.werkliste .thumb-wrapper, table.werkliste .thumb-link { display: block; }
     /* Fester quadratischer Rahmen: der Platz steht schon vor dem Laden des Bildes fest (keine Layout-Verschiebung). */
     table.werkliste img.thumb { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; max-height: 75vh; object-fit: contain; border: none; border-bottom: 1px solid var(--farbe-linie); background: var(--farbe-flaeche); }
-    table.werkliste .platzhalter-thumb { display: flex; width: 100%; height: 120px; border: none; border-bottom: 1px dashed var(--farbe-linie); }
+    table.werkliste .platzhalter-thumb { display: flex; align-items: center; justify-content: center; width: 100%; height: 120px; border: none; border-bottom: 1px dashed var(--farbe-linie); }
     table.werkliste td.zelle-auswahl { position: absolute; top: var(--abstand-s); left: var(--abstand-s); z-index: 1; padding: 6px; background: var(--farbe-flaeche); border-radius: var(--radius); box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
     table.werkliste td.zelle-auswahl::before { content: none; }
     table.werkliste td.zelle-auswahl input { width: 20px; height: 20px; margin: 0; }
