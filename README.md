@@ -7,7 +7,7 @@
 # Kunstverwaltung
 
 Web application (PHP 8.3+, SQLite) for managing artworks with freely definable
-groups, two user roles, export and backup functions. Version 1.2.7.
+groups, two user roles, export and backup functions. Version 1.2.8.
 
 The application name displayed in the UI is configurable: change it as an admin
 under **System → Settings** (affects page title, header and login page). The value
@@ -120,7 +120,7 @@ The full checklist for staging and live deployment is in `RELEASE_CHECKLIST_V1_1
    Enable **hidden files** in your FTP client.
 4. **Open any page** – database migrations run automatically. A snapshot of the old
    database is saved beforehand (`pre-migration-*-to-11-*.sqlite`).
-5. **Verify** – under **System**: application version `1.2.7`, schema version `11 / 11`,
+5. **Verify** – under **System**: application version `1.2.8`, schema version `12 / 12`,
    snapshot file present, completeness check clear.
 6. **Restore export permissions** for restricted users under **Administration → Users**
    (two new checkboxes per user: "Allow Excel export", "Allow image export (ZIP and originals)").
@@ -206,6 +206,35 @@ work by its old name (no duplicate).
 - `migrations/` – numbered schema migrations.
 - `data/` – database, image cache (`cache/`), error log (`logs/`).
 - `bilder/` – original images, `backups/` – backup archives.
+
+## New in version 1.2.8
+
+Field sets, own labels and default values per installation, catalogue number,
+group filter in the work list and page numbers; schema 12 (the database is
+updated automatically, with a snapshot beforehand).
+
+- **Field sets** under **Administration → Fields and view**: "Collection"
+  (as before) or "Catalogue raisonné" (for artists: catalogue number instead of
+  artist in the work list, sorted by catalogue number; without purchase year,
+  bought from and purchase value; filters for location, technique and year). The
+  set decides the columns, default sort order, filters and search of the work list
+  and which fields appear anywhere – detail view, editing, export, PDF and web
+  gallery. Hidden fields keep their data; the import still accepts them.
+- **Own labels** per installation and language, e.g. "Location" instead of
+  "Ort". Empty means the default of the set applies.
+- **Default values** for text fields (e.g. the artist's name): prefilled for new
+  works and used on import when the field is empty or missing in the file.
+  Existing works are not changed. A required import column with a default value
+  no longer has to be in the file.
+- **Catalogue number** as a new field (form, detail, export, import, sorting:
+  plain numbers numerically, then the rest by text). Duplicates are allowed and
+  listed under **Data check**.
+- **Work list:** filter "in group" / "not in group".
+- **Page numbers** in the work list and the log: first, back, numbers, next, last
+  and a field to enter the page. Per group, admins can choose "works per page"
+  for the group view and the web gallery (default: all on one page); PDF, Excel
+  and ZIP always contain all works.
+- Sessions end after **30 minutes** of inactivity (before: 60).
 
 ## New in version 1.2.7
 
@@ -442,7 +471,7 @@ unassigned files in the images folder.
 
 Web-Anwendung (PHP 8.3+, SQLite) zur Verwaltung von Kunstwerken mit frei
 definierbaren Gruppen, zwei Nutzerrollen, Export- und Backup-Funktionen.
-Version 1.2.7.
+Version 1.2.8.
 
 Der angezeigte Name der Anwendung ist frei wählbar: als Administrator unter
 **System → Einstellungen** ändern (wirkt sich auf Seitentitel, Kopfzeile und
@@ -566,7 +595,7 @@ Die vollständige Checkliste für Staging- und Live-Deployment liegt in
    alles überschreiben. Im FTP-Programm **versteckte Dateien anzeigen**.
 4. **Erste Seite aufrufen** – Datenbank-Migrationen laufen automatisch. Vorher
    wird ein Snapshot gespeichert (`pre-migration-*-to-11-*.sqlite`).
-5. **Prüfen** – unter **System**: Anwendungsversion `1.2.7`, Schema-Version `11 / 11`,
+5. **Prüfen** – unter **System**: Anwendungsversion `1.2.8`, Schema-Version `12 / 12`,
    Snapshot vorhanden, Vollständigkeitsprüfung ohne Befund.
 6. **Export-Rechte** der eingeschränkten Benutzer unter **Verwaltung → Benutzer**
    setzen (zwei neue Häkchen je Benutzer: „Excel-Export erlauben",
@@ -703,6 +732,35 @@ Import das Werk über den alten Namen trotzdem wieder (kein Duplikat).
 - `bilder/` – Original-Bilder, `backups/` – Backup-Archive.
 - `scripts/` – Kommandozeilen-Werkzeuge (Migration, Admin anlegen,
   Dateiliste erzeugen); von außen gesperrt.
+
+## Neu in Version 1.2.8
+
+Feldsets, eigene Beschriftungen und Standardwerte je Installation, Werksnummer,
+Gruppenfilter in der Werkliste und Seitenzahlen; Schema 12 (die Datenbank wird
+automatisch aktualisiert, vorher mit Snapshot).
+
+- **Feldsets** unter **Verwaltung → Felder und Ansicht**: „Sammlung“ (wie bisher)
+  oder „Werkverzeichnis“ (für Künstler: Werksnummer statt Künstler in der
+  Werkliste, nach Werksnummer sortiert; ohne Ankaufsjahr, Gekauft von und
+  Ankaufswert; Filter nach Standort, Technik und Jahr). Das Set bestimmt Spalten,
+  Standardsortierung, Filter und Suche der Werkliste und welche Felder überall
+  erscheinen – Detailansicht, Bearbeiten, Export, PDF und Web-Galerie.
+  Ausgeblendete Felder behalten ihre Daten; der Import nimmt sie weiter an.
+- **Eigene Beschriftungen** je Installation und Sprache, z. B. „Standort“ statt
+  „Ort“. Leer heißt: der Begriff des Sets gilt.
+- **Standardwerte** für Textfelder (z. B. der Name des Künstlers): bei neuen
+  Werken vorbelegt und beim Import eingesetzt, wenn das Feld in der Datei leer
+  ist oder fehlt. Bestehende Werke bleiben unverändert. Eine Pflichtspalte des
+  Imports mit Standardwert muss nicht mehr in der Datei stehen.
+- **Werksnummer** als neues Feld (Formular, Detail, Export, Import, Sortierung:
+  reine Zahlen numerisch, danach der Rest nach Text). Doppelte Nummern sind
+  erlaubt und stehen unter **Datenprüfung**.
+- **Werkliste:** Filter „in Gruppe“ / „nicht in Gruppe“.
+- **Seitenzahlen** in Werkliste und Protokoll: erste, zurück, Seitenzahlen, weiter,
+  letzte und ein Feld für die Seite. Je Gruppe wählt der Admin „Werke pro Seite“
+  für Gruppenansicht und Web-Galerie (Standard: alle auf einer Seite); PDF, Excel
+  und ZIP enthalten immer alle Werke.
+- Sitzungen enden nach **30 Minuten** ohne Aktivität (bisher 60).
 
 ## Neu in Version 1.2.7
 

@@ -1,7 +1,7 @@
 # Release-Checkliste Version 1.2
 
 Für Stefan. Zuerst auf Staging durchführen, dann nach erfolgreicher Prüfung auf Live. Zum Abhaken von oben nach unten.
-Zielversion **1.2.7** (Schema 11). Gilt für alle Ausgangslagen: Live läuft noch auf V1 (Schema 5), auf 1.1.0 (Schema 8) oder schon auf 1.2.x (Schema 9 oder 10).
+Zielversion **1.2.8** (Schema 12). Gilt für alle Ausgangslagen: Live läuft noch auf V1 (Schema 5), auf 1.1.0 (Schema 8) oder schon auf 1.2.x (Schema 9 bis 11).
 
 ---
 
@@ -32,7 +32,7 @@ Zielversion **1.2.7** (Schema 11). Gilt für alle Ausgangslagen: Live läuft noc
 - [ ] Alles hochladen und vorhandene Dateien überschreiben. `data/`, `bilder/`, `backups/` bringen nur ihre Schutzdatei mit, deine Daten bleiben.
 - [ ] Eine Seite im Browser aufrufen. Die Migrationen laufen automatisch.
 - [ ] Unter **System** prüfen:
-  - Anwendungsversion `1.2.7`
+  - Anwendungsversion `1.2.8`
   - Schema-Version `11 / 11`
   - In `data/` liegt eine Datei `pre-migration-*-to-11-*.sqlite` (Snapshot vor der Migration)
   - Vollständigkeitsprüfung ohne Befund: keine fehlenden und keine abweichenden Dateien, keine rote Warnung zu fehlenden Schutzdateien
@@ -66,6 +66,15 @@ Zielversion **1.2.7** (Schema 11). Gilt für alle Ausgangslagen: Live läuft noc
 - [ ] Als Test-Benutzer: PDF nur mit dem Profil "Käufer", nur Werke der eigenen Gruppen (Excel gibt es seit 1.2.3 nur für Admins).
 - [ ] "Bilder-Export erlauben" einschalten: ZIP enthält nur die Bilder der Gruppe, Originalbilder sind wieder abrufbar.
 
+**Neu in 1.2.8**
+- [ ] Ohne Änderung unter **Felder und Ansicht** (Set „Sammlung“): Werkliste, Excel und PDF wie vorher; die Werkliste ist jetzt nach Künstler sortiert.
+- [ ] Set „Werkverzeichnis“ wählen: Werkliste mit Werksnummer, ohne Künstler und Ankauf; im Werk, beim Bearbeiten, im Excel, PDF und in der Web-Galerie fehlen Ankaufsjahr, Gekauft von und Ankaufswert. Zurück auf „Sammlung“: die Ankaufswerte sind noch da.
+- [ ] Eine eigene Beschriftung eintragen (z. B. Technik → „Material“) und in Werkliste, Werk und Excel prüfen; wieder leeren.
+- [ ] Standardwert für den Künstler eintragen: neues Werk ist vorbelegt; ein Import ohne Künstler-Spalte legt neue Werke mit diesem Namen an, ein zweiter Import derselben Datei meldet „keine Änderungen“.
+- [ ] Werkliste: Filter „nicht in Gruppe“ mit einer Gruppe; Seitenzahlen und „Seite … Los“ ausprobieren.
+- [ ] Bei einer Gruppe „Werke pro Seite“ auf 24 stellen: Gruppenansicht und Web-Galerie blättern, PDF enthält alle Werke.
+- [ ] Nach 30 Minuten ohne Aktivität ist man abgemeldet.
+
 **Neu in 1.2.7**
 - [ ] Ein vorhandenes Profil als PDF exportieren: sieht aus wie vorher (Deckblatt und Fußzeile aus).
 - [ ] Kachel-PDF in beiden Rastern (2 × 2 hoch, 3 × 2 quer): keine geteilte Kachel, Bilder nicht beschnitten.
@@ -87,16 +96,16 @@ Zielversion **1.2.7** (Schema 11). Gilt für alle Ausgangslagen: Live läuft noc
 
 - [ ] In der Live-App **nochmals** ein Backup mit Bildern erstellen und herunterladen.
 - [ ] Dieselbe ZIP-Datei wie auf Staging verwenden, versteckte Dateien anzeigen, alles hochladen und überschreiben.
-- [ ] Unter **System**: Version 1.2.7, Schema 11 / 11, Snapshot vorhanden, keine Warnungen.
+- [ ] Unter **System**: Version 1.2.8, Schema 12 / 12, Snapshot vorhanden, keine Warnungen.
 - [ ] Kurztest: Werkliste, ein Werk, eine Gruppe, ein PDF.
 - [ ] Standardsprache unter **System** prüfen.
 - [ ] Rechte der eingeschränkten Benutzer prüfen (Bilder-ZIP) und Export-Profile für sie freigeben.
-- [ ] Tag `v1.2.7` setzen, und zwar erst jetzt und nur bei grüner Codeprüfung: auf GitHub unter **Releases** → **Draft a new release**, Tag `v1.2.7` neu anlegen, Target Branch `v1.2`. (Claude Code kann aus seiner Sitzung heraus keine Tags setzen.)
+- [ ] Tag `v1.2.8` setzen, und zwar erst jetzt und nur bei grüner Codeprüfung: auf GitHub unter **Releases** → **Draft a new release**, Tag `v1.2.8` neu anlegen, Target Branch `v1.2`. (Claude Code kann aus seiner Sitzung heraus keine Tags setzen.)
 
 ---
 
 ## 6. Notfall: zurück auf den alten Stand
 
-- [ ] Programmdateien der vorherigen Version wieder hochladen (ZIP von Tag `v1.2.6`, `v1.1.0` bzw. `v1.0`).
+- [ ] Programmdateien der vorherigen Version wieder hochladen (ZIP von Tag `v1.2.7`, `v1.1.0` bzw. `v1.0`).
 - [ ] Datenbank zurückholen: die Snapshot-Datei `pre-migration-*-to-11-*.sqlite` als `data/kv_*.sqlite` einsetzen, oder das heute heruntergeladene Backup wiederherstellen.
 - [ ] Bei "Es ist ein Fehler aufgetreten" mit Fehler-ID: `data/logs/php-fehler.log` per FTP holen und die Fehler-ID mitschicken.
