@@ -29,7 +29,7 @@ define('LOGIN_MAX_FEHLVERSUCHE', 4);
 define('LOGIN_SPERR_MINUTEN', 15);
 // Fehlversuche je IP-Adresse (alle Konten zusammen) im selben Zeitfenster.
 define('LOGIN_MAX_VERSUCHE_PRO_IP', 20);
-define('SITZUNG_LEERLAUF_MINUTEN', 60);
+define('SITZUNG_LEERLAUF_MINUTEN', 30);
 
 // Standard für "HTTPS erzwingen" (siehe System → Einstellungen).
 define('HTTPS_ERZWINGEN', false);

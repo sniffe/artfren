@@ -262,7 +262,13 @@ table.werkliste .platzhalter-thumb--aktiv:focus-visible { border-color: var(--fa
 table.werkliste th a { color: inherit; }
 table.werkliste th a.sortiert { color: var(--farbe-akzent); }
 
-.seiten-nav { display: flex; gap: var(--abstand-s); margin-top: var(--abstand-m); align-items: center; font-size: var(--schrift-groesse-klein); }
+.seiten-nav { display: flex; gap: var(--abstand-s); margin-top: var(--abstand-m); align-items: center; flex-wrap: wrap; font-size: var(--schrift-groesse-klein); }
+.blaettern__nummern { display: flex; gap: var(--abstand-s); align-items: center; flex-wrap: wrap; }
+.blaettern__aktuell { background: var(--farbe-akzent); border-color: var(--farbe-akzent); color: var(--farbe-akzent-text); cursor: default; }
+.blaettern__luecke { color: var(--farbe-text-sekundaer); }
+.blaettern__sprung { display: flex; gap: var(--abstand-s); align-items: center; margin-left: auto; }
+.blaettern__sprung label { margin: 0; }
+.blaettern__sprung input[type=number] { width: 5em; padding: 4px 6px; }
 .auswahl-leiste { position: sticky; bottom: 0; background: var(--farbe-flaeche); border-top: 1px solid var(--farbe-linie); box-shadow: 0 -2px 8px rgb(0 0 0 / .04); padding: var(--abstand-s) var(--abstand-m); display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-s); flex-wrap: wrap; margin-top: var(--abstand-m); font-size: var(--schrift-groesse-klein); }
 .auswahl-leiste form, .toolbar-aktionen form { margin: 0; }
 .treffer-auswahl { display: flex; gap: var(--abstand-s); flex-wrap: wrap; align-items: center; margin-bottom: var(--abstand-s); }
@@ -423,6 +429,7 @@ table.beschriftungen td { vertical-align: middle; }
 table.beschriftungen tr.beschriftung-export td:first-child { padding-left: var(--abstand-l); color: var(--farbe-text-sekundaer); }
 
 @media (max-width: 720px) {
+    .blaettern__sprung { margin-left: 0; }
     table.beschriftungen thead { display: none; }
     table.beschriftungen tr { display: block; border-bottom: 1px solid var(--farbe-linie); padding: var(--abstand-s) 0; }
     table.beschriftungen td { display: block; border-bottom: none; padding: 2px 0; }

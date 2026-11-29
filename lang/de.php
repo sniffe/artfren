@@ -27,6 +27,11 @@ return [
     'allg.weiter_seite'         => 'weiter →',
     'allg.erste_seite'          => '« erste',
     'allg.letzte_seite'         => 'letzte »',
+    'blaettern.label' => 'Seiten',
+    'blaettern.seite' => 'Seite',
+    'blaettern.seite_n' => 'Seite {n}',
+    'blaettern.von_n' => 'von {n}',
+    'blaettern.los' => 'Los',
 
     // ── Sprache ──────────────────────────────────────────────────────────────
     'sprache.label'             => 'Sprache / Language',
@@ -232,6 +237,9 @@ return [
     'gruppe.richtung_auf'       => 'aufsteigend',
     'gruppe.richtung_ab'        => 'absteigend',
     'gruppe.regeln_speichern'   => 'Speichern',
+    'gruppe.pro_seite' => 'Werke pro Seite',
+    'gruppe.pro_seite_alle' => 'alle auf einer Seite',
+    'gruppe.pro_seite_hinweis' => 'Gilt für diese Gruppenansicht und ihre Web-Galerie. PDF, Excel und ZIP enthalten immer alle Werke der Auswahl.',
     'gruppe.regeln_gespeichert' => 'Sortierung und Filter gespeichert.',
     'gruppe.reihenfolge_inaktiv_titel'=> 'Reihenfolge von Hand (derzeit nicht verwendet)',
     'gruppe.reihenfolge_inaktiv'=> 'Die Reihenfolge von Hand wird nicht verwendet, solange die Gruppe nach Feldern sortiert ist. Sie bleibt für später erhalten.',

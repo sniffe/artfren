@@ -6,6 +6,9 @@
 /** @var string[] $filterAngebot  angebotene und hier sichtbare Filter */
 /** @var ?array $filter */
 /** @var string $filterQuery */
+/** @var int $trefferAnzahl */
+/** @var int $seite */
+/** @var int $seitenAnzahl */
 /** @var array $filterWerte */
 /** @var int $gesamtAnzahl */
 declare(strict_types=1);
@@ -27,7 +30,7 @@ $einleitung   = $gruppe['web_einleitung'] ?? '';
 
 <?php if ($filterAngebot !== []): ?>
 <?php
-$filterTreffer   = count($werke);
+$filterTreffer   = $trefferAnzahl;
 $filterAktion    = '/w/' . $token;
 $filterVersteckt = [];
 require __DIR__ . '/_filterleiste.php';
@@ -69,4 +72,10 @@ require __DIR__ . '/_filterleiste.php';
         </a>
     <?php endforeach; ?>
 </div>
+<?php
+$seitenUrl = static fn(int $n): string => '/w/' . $token . (($q = trim($filterQuery . ($n > 1 ? '&seite=' . $n : ''), '&')) !== '' ? '?' . $q : '');
+$seitenAktion = '/w/' . $token;
+parse_str($filterQuery, $seitenParameter);
+require __DIR__ . '/_blaettern.php';
+?>
 <?php endif; ?>

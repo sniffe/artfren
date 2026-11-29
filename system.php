@@ -57,7 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $proSeite = 100;
-$seite = max(1, (int) ($_GET['seite'] ?? 1));
+$seitenAnzahl = max(1, (int) ceil(Protokoll::anzahl() / $proSeite));
+$seite = min(max(1, (int) ($_GET['seite'] ?? 1)), $seitenAnzahl);
 $pdo = Database::get();
 
 $gdInfo = function_exists('gd_info') ? gd_info() : [];
@@ -112,4 +113,5 @@ render('system', [
     'protokoll' => Protokoll::letzte($proSeite + 1, ($seite - 1) * $proSeite),
     'proSeite' => $proSeite,
     'seite' => $seite,
+    'seitenAnzahl' => $seitenAnzahl,
 ]);

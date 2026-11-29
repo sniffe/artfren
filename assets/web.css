@@ -222,3 +222,11 @@ a { color: var(--farbe-akzent); }
 /* Filterleiste der Galerie (1.2.7) */
 .filterleiste .btn { display: inline-block; padding: .35em .9em; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
 .filterleiste .btn--primaer { font-weight: 600; }
+
+/* ---------- Blättern (Galerie mit Seiten) ---------- */
+.blaettern { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; margin: 2rem 0; font-size: .9em; }
+.blaettern .btn { display: inline-block; padding: .35em .8em; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.blaettern__nummern, .blaettern__sprung { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.blaettern__aktuell { font-weight: 700; border-width: 2px; cursor: default; }
+.blaettern__luecke { opacity: .6; }
+.blaettern__sprung input[type=number] { width: 5em; padding: .3em .4em; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; }

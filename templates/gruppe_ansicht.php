@@ -1,6 +1,9 @@
 <?php
 /** @var array $gruppe */
 /** @var array $werke */
+/** @var array $seitenWerke */
+/** @var int $seite */
+/** @var int $seitenAnzahl */
 /** @var array $summen */
 /** @var bool $istAdmin */
 /** @var array $freigegebenFuer */
@@ -76,7 +79,7 @@ require __DIR__ . '/_filterleiste.php';
 <?php endif; ?>
 
 <div class="vitrine-karten">
-    <?php foreach ($werke as $w): $bild = Helpers::bildUrl($w['bild_id'], $w['bild_dateiname'], 'm'); ?>
+    <?php foreach ($seitenWerke as $w): $bild = Helpers::bildUrl($w['bild_id'], $w['bild_dateiname'], 'm'); ?>
         <a class="vitrine-karte" href="/werk.php?id=<?= (int) $w['id'] ?>">
             <div class="passepartout">
                 <?php if ($bild): ?>
@@ -96,6 +99,14 @@ require __DIR__ . '/_filterleiste.php';
         <p class="text-sekundaer"><?= Helpers::e(t($filter !== null ? 'filter.keine_treffer' : 'gruppe.leer')) ?></p>
     <?php endif; ?>
 </div>
+<?php
+$filterQueryGruppe = \App\GruppenRegeln::alsQuery($filter);
+$seitenUrl = static fn(int $n): string => '/gruppe.php?id=' . $gruppeId . ($filterQueryGruppe !== '' ? '&' . $filterQueryGruppe : '') . ($n > 1 ? '&seite=' . $n : '');
+$seitenAktion = '/gruppe.php';
+parse_str($filterQueryGruppe, $seitenParameter);
+$seitenParameter = ['id' => $gruppeId] + $seitenParameter;
+require __DIR__ . '/_blaettern.php';
+?>
 
 <?php if ($istAdmin): ?>
 
@@ -297,6 +308,17 @@ $richtungen = ['asc' => t('gruppe.richtung_auf'), 'desc' => t('gruppe.richtung_a
                 <?php endforeach; ?>
             </div>
         </fieldset>
+
+        <div class="feld">
+            <label for="pro-seite"><?= Helpers::e(t('gruppe.pro_seite')) ?></label>
+            <select id="pro-seite" name="pro_seite">
+                <option value=""><?= Helpers::e(t('gruppe.pro_seite_alle')) ?></option>
+                <?php foreach (\App\GruppeRepository::PRO_SEITE as $n): ?>
+                    <option value="<?= $n ?>" <?= (int) ($gruppe['pro_seite'] ?? 0) === $n ? 'selected' : '' ?>><?= $n ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="text-klein text-sekundaer"><?= Helpers::e(t('gruppe.pro_seite_hinweis')) ?></p>
+        </div>
 
         <div class="toolbar-aktionen">
             <button type="submit" class="btn btn--primaer"><?= Helpers::e(t('gruppe.regeln_speichern')) ?></button>

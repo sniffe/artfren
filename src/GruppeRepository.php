@@ -366,4 +366,36 @@ final class GruppeRepository
         $stmt->execute(['g' => $gruppeId]);
         return $stmt->rowCount();
     }
+
+    /** Erlaubte Werte für „Werke pro Seite“ in Gruppenansicht und Galerie; null = alle. */
+    public const PRO_SEITE = [12, 24, 48, 96];
+
+    /** Werke pro Seite einer Gruppe prüfen: erlaubter Wert oder null (alle auf einer Seite). */
+    public static function proSeite(mixed $wert): ?int
+    {
+        $zahl = is_scalar($wert) && ctype_digit((string) $wert) ? (int) $wert : 0;
+        return in_array($zahl, self::PRO_SEITE, true) ? $zahl : null;
+    }
+
+    public function setzeProSeite(int $gruppeId, mixed $wert): void
+    {
+        $this->pdo->prepare('UPDATE gruppen SET pro_seite = :p WHERE id = :id')
+            ->execute(['p' => self::proSeite($wert), 'id' => $gruppeId]);
+    }
+
+    /**
+     * Seite einer Liste: Ausschnitt, aktuelle Seite und Seitenzahl.
+     * Ohne $proSeite eine einzige Seite mit allen Einträgen.
+     *
+     * @return array{eintraege: array, seite: int, seitenAnzahl: int}
+     */
+    public static function seite(array $alle, ?int $proSeite, mixed $seite): array
+    {
+        if ($proSeite === null) {
+            return ['eintraege' => $alle, 'seite' => 1, 'seitenAnzahl' => 1];
+        }
+        $anzahl = max(1, (int) ceil(count($alle) / $proSeite));
+        $seite = min(max(1, is_scalar($seite) ? (int) $seite : 1), $anzahl);
+        return ['eintraege' => array_slice($alle, ($seite - 1) * $proSeite, $proSeite), 'seite' => $seite, 'seitenAnzahl' => $anzahl];
+    }
 }

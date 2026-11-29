@@ -11,6 +11,7 @@
 /** @var array $protokoll */
 /** @var int $proSeite */
 /** @var int $seite */
+/** @var int $seitenAnzahl */
 declare(strict_types=1);
 
 use App\Helpers;
@@ -26,7 +27,6 @@ $fehlendNachOrdner = [];
 foreach ($vollstaendigkeit['fehlend'] ?? [] as $pfad) {
     $fehlendNachOrdner[str_contains($pfad, '/') ? strstr($pfad, '/', true) . '/' : t('system.ordner_hauptordner')][] = $pfad;
 }
-$mehrSeiten = count($protokoll) > $proSeite;
 $protokoll = array_slice($protokoll, 0, $proSeite);
 ?>
 <h2><?= Helpers::e(t('system.titel')) ?></h2>
@@ -181,7 +181,9 @@ $protokoll = array_slice($protokoll, 0, $proSeite);
     <?php endif; ?>
     </tbody>
 </table>
-<div class="seiten-nav">
-    <?php if ($seite > 1): ?><a class="btn btn--klein" href="/system.php?seite=<?= $seite - 1 ?>"><?= Helpers::e(t('system.prot_neuere')) ?></a><?php endif; ?>
-    <?php if ($mehrSeiten): ?><a class="btn btn--klein" href="/system.php?seite=<?= $seite + 1 ?>"><?= Helpers::e(t('system.protokoll_mehr')) ?></a><?php endif; ?>
-</div>
+<?php
+$seitenUrl = static fn(int $n): string => '/system.php' . ($n > 1 ? '?seite=' . $n : '');
+$seitenAktion = '/system.php';
+$seitenParameter = [];
+require __DIR__ . '/_blaettern.php';
+?>

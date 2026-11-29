@@ -163,15 +163,19 @@ if (preg_match('#^werk/(\d+)$#', $rest, $m)) {
 
 // ── Routing: Grid ─────────────────────────────────────────────────────────
 $werke = $repo->werkeOeffentlich($gruppeId, $filter);
+$blatt = GruppeRepository::seite($werke, GruppeRepository::proSeite($gruppe['pro_seite'] ?? null), $_GET['seite'] ?? 1);
 $werkeReduziert = array_map(
     static fn($w) => WebGruppe::reduziereWerk($w, $erlaubteFelder),
-    $werke
+    $blatt['eintraege']
 );
 
 header('Cache-Control: no-store');
 renderPublic('web_galerie', [
     'gruppe'        => $gruppe,
     'werke'         => $werkeReduziert,
+    'trefferAnzahl' => count($werke),
+    'seite'         => $blatt['seite'],
+    'seitenAnzahl'  => $blatt['seitenAnzahl'],
     'token'         => $token,
     'adminVorschau' => $adminVorschau,
     'filterAngebot' => $filterAngebot,

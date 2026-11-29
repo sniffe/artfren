@@ -69,8 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               ]]
             : null;
         GruppenRegeln::speichern(Database::get(), (int) $gruppe['id'], $sortierung, (array) ($_POST['angebot'] ?? []));
+        $repo->setzeProSeite((int) $gruppe['id'], $_POST['pro_seite'] ?? '');
         $regeln = GruppenRegeln::fuerGruppe(Database::get(), (int) $gruppe['id']);
-        Protokoll::schreibe('gruppe_regeln', "„{$gruppe['name']}“: " . json_encode($regeln, JSON_UNESCAPED_UNICODE));
+        $proSeite = GruppeRepository::proSeite($_POST['pro_seite'] ?? '');
+        Protokoll::schreibe('gruppe_regeln', "„{$gruppe['name']}“: " . json_encode($regeln, JSON_UNESCAPED_UNICODE) . ', pro Seite: ' . ($proSeite ?? 'alle'));
         Helpers::flashSet('erfolg', t('gruppe.regeln_gespeichert'));
         Helpers::redirect('/gruppe.php?id=' . $gruppe['id'] . '#regeln');
     }
@@ -180,6 +182,8 @@ $werkRepo = WerkRepository::neu();
 $regeln = GruppenRegeln::fuerGruppe($pdo, $id);
 $filter = GruppenRegeln::filterAusAnfrage($_GET, $regeln['angebot']);
 $werke = $werkRepo->fuerGruppeExport($id, $filter);
+// Blättern nur in der Anzeige; Summen, Zähler und Exporte gelten für alle Werke der Auswahl.
+$blatt = GruppeRepository::seite($werke, GruppeRepository::proSeite($gruppe['pro_seite'] ?? null), $_GET['seite'] ?? 1);
 $werkeSortiert   = $istAdmin ? $repo->fuerGruppeSortiert($id) : [];
 $webStats        = $istAdmin ? $repo->webWerkStats($id) : ['gesamt' => 0, 'freigegeben' => 0];
 $webFeldOptionen = $istAdmin ? \App\WebGruppe::feldPickerOptionen() : [];
@@ -196,6 +200,9 @@ render('gruppe_ansicht', [
     'breit' => true,
     'gruppe' => $gruppe,
     'werke' => $werke,
+    'seitenWerke' => $blatt['eintraege'],
+    'seite' => $blatt['seite'],
+    'seitenAnzahl' => $blatt['seitenAnzahl'],
     'bilderAnzahl' => count(\App\Export::bilderZuWerken($werke)['dateien']),
     'istAdmin' => $istAdmin,
     'summen' => $werkRepo->summeFuerGruppe($id, $filter),

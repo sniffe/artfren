@@ -259,17 +259,12 @@ $zelle = static function (string $sp, array $w): string {
     </tfoot>
 </table>
 
-<div class="seiten-nav">
-    <?php if ($seite > 1): ?>
-        <a href="<?= Helpers::e($url(['seite' => 1])) ?>" class="btn btn--klein"><?= Helpers::e(t('allg.erste_seite')) ?></a>
-        <a href="<?= Helpers::e($url(['seite' => $seite - 1])) ?>" class="btn btn--klein"><?= Helpers::e(t('allg.zurueck_seite')) ?></a>
-    <?php endif; ?>
-    <span><?= Helpers::e(t('allg.seite_x_von_y', ['x' => $seite, 'y' => $seitenAnzahl])) ?></span>
-    <?php if ($seite < $seitenAnzahl): ?>
-        <a href="<?= Helpers::e($url(['seite' => $seite + 1])) ?>" class="btn btn--klein"><?= Helpers::e(t('allg.weiter_seite')) ?></a>
-        <a href="<?= Helpers::e($url(['seite' => $seitenAnzahl])) ?>" class="btn btn--klein"><?= Helpers::e(t('allg.letzte_seite')) ?></a>
-    <?php endif; ?>
-</div>
+<?php
+$seitenUrl = static fn(int $n): string => $url(['seite' => $n > 1 ? $n : null]);
+$seitenAktion = '/werke.php';
+$seitenParameter = array_diff_key($_GET, ['seite' => true]);
+require __DIR__ . '/_blaettern.php';
+?>
 
 <div class="auswahl-leiste">
     <span>

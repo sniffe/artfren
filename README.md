@@ -184,7 +184,7 @@ work by its old name (no duplicate).
 
 - Passwords with bcrypt; account lockout after 4 failed attempts (15 min.) plus
   throttling per IP address (20 failed attempts across all accounts).
-- Sessions: HttpOnly/SameSite cookie, expiry after 60 min. of inactivity, password
+- Sessions: HttpOnly/SameSite cookie, expiry after 30 min. of inactivity, password
   change logs out all other devices.
 - CSRF protection for all forms, Content-Security-Policy without inline scripts.
 - Images are only served through `bild.php` with permission checks.
@@ -201,6 +201,8 @@ work by its old name (no duplicate).
 - `templates/` – pure output templates, no business logic/SQL.
 - `assets/tokens.css` – all design tokens; `assets/style.css` uses only these
   variables. `assets/fonts/` – fonts (SIL Open Font License).
+  `assets/icons.svg` – icons from Bootstrap Icons (MIT License, text in
+  `assets/bootstrap-icons/LICENSE`).
 - `migrations/` – numbered schema migrations.
 - `data/` – database, image cache (`cache/`), error log (`logs/`).
 - `bilder/` – original images, `backups/` – backup archives.
@@ -672,7 +674,7 @@ Import das Werk über den alten Namen trotzdem wieder (kein Duplikat).
 
 - Passwörter mit bcrypt; Kontosperre nach 4 Fehlversuchen (15 Min.) plus
   Drosselung je IP-Adresse (20 Fehlversuche über alle Konten).
-- Sitzungen: HttpOnly/SameSite-Cookie, Ablauf nach 60 Min. Inaktivität,
+- Sitzungen: HttpOnly/SameSite-Cookie, Ablauf nach 30 Min. Inaktivität,
   Passwortänderung meldet alle anderen Geräte ab.
 - CSRF-Schutz für alle Formulare, Content-Security-Policy ohne Inline-Skripte.
 - Bilder werden nur über `bild.php` mit Rechteprüfung ausgeliefert.
@@ -694,6 +696,8 @@ Import das Werk über den alten Namen trotzdem wieder (kein Duplikat).
 - `templates/` – reine Ausgabe-Templates, keine Geschäftslogik/SQL.
 - `assets/tokens.css` – alle Design-Tokens; `assets/style.css` verwendet nur
   diese Variablen. `assets/fonts/` – Schriften (SIL Open Font License).
+  `assets/icons.svg` – Symbole aus Bootstrap Icons (MIT-Lizenz, Text in
+  `assets/bootstrap-icons/LICENSE`).
 - `migrations/` – nummerierte Schema-Migrationen.
 - `data/` – Datenbank, Bild-Cache (`cache/`), Fehlerprotokoll (`logs/`).
 - `bilder/` – Original-Bilder, `backups/` – Backup-Archive.

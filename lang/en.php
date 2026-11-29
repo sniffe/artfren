@@ -27,6 +27,11 @@ return [
     'allg.weiter_seite'         => 'next →',
     'allg.erste_seite'          => '« first',
     'allg.letzte_seite'         => 'last »',
+    'blaettern.label' => 'Pages',
+    'blaettern.seite' => 'Page',
+    'blaettern.seite_n' => 'Page {n}',
+    'blaettern.von_n' => 'of {n}',
+    'blaettern.los' => 'Go',
 
     // ── Language ─────────────────────────────────────────────────────────────
     'sprache.label'             => 'Language / Sprache',
@@ -232,6 +237,9 @@ return [
     'gruppe.richtung_auf'       => 'ascending',
     'gruppe.richtung_ab'        => 'descending',
     'gruppe.regeln_speichern'   => 'Save',
+    'gruppe.pro_seite' => 'Works per page',
+    'gruppe.pro_seite_alle' => 'all on one page',
+    'gruppe.pro_seite_hinweis' => 'Applies to this group view and its web gallery. PDF, Excel and ZIP always contain all works of the selection.',
     'gruppe.regeln_gespeichert' => 'Sort order and filter saved.',
     'gruppe.reihenfolge_inaktiv_titel'=> 'Manual order (currently not in use)',
     'gruppe.reihenfolge_inaktiv'=> 'Manual order is not used while the group is sorted by fields. It is kept for later.',

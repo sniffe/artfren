@@ -35,4 +35,9 @@ final class Protokoll
         $stmt->execute();
         return $stmt->fetchAll();
     }
+
+    public static function anzahl(): int
+    {
+        return (int) Database::get()->query('SELECT COUNT(*) FROM protokoll')->fetchColumn();
+    }
 }
