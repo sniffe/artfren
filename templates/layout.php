@@ -92,13 +92,14 @@ if ($istAdmin && $aktuelleSeite !== 'backup') {
                     <a href="/backup.php" class="<?= $aktuelleSeite === 'backup' ? 'aktiv' : '' ?>"><?= Helpers::icon('datenbank') ?> <?= Helpers::e(t('nav.backup')) ?></a>
                 </div>
             </details>
-            <details class="nav-klappe" <?= $gruppeAktiv(['benutzer', 'datenpruefung', 'papierkorb', 'erscheinungsbild', 'rechtliche_angaben', 'system']) ? 'open' : '' ?>>
-                <summary class="nav__link <?= $gruppeAktiv(['benutzer', 'datenpruefung', 'papierkorb', 'erscheinungsbild', 'rechtliche_angaben', 'system']) ? 'aktiv' : '' ?>"><?= Helpers::e(t('nav.verwaltung')) ?> <?= Helpers::icon('pfeil-unten', 'nav-klappe__pfeil') ?></summary>
+            <details class="nav-klappe" <?= $gruppeAktiv(['benutzer', 'datenpruefung', 'papierkorb', 'erscheinungsbild', 'felder_ansicht', 'rechtliche_angaben', 'system']) ? 'open' : '' ?>>
+                <summary class="nav__link <?= $gruppeAktiv(['benutzer', 'datenpruefung', 'papierkorb', 'erscheinungsbild', 'felder_ansicht', 'rechtliche_angaben', 'system']) ? 'aktiv' : '' ?>"><?= Helpers::e(t('nav.verwaltung')) ?> <?= Helpers::icon('pfeil-unten', 'nav-klappe__pfeil') ?></summary>
                 <div class="nav-klappe__inhalt">
                     <a href="/benutzer.php" class="<?= $aktuelleSeite === 'benutzer' ? 'aktiv' : '' ?>"><?= Helpers::icon('person') ?> <?= Helpers::e(t('nav.benutzer')) ?></a>
                     <a href="/datenpruefung.php" class="<?= $aktuelleSeite === 'datenpruefung' ? 'aktiv' : '' ?>"><?= Helpers::icon('haken') ?> <?= Helpers::e(t('nav.datenpruefung')) ?></a>
                     <a href="/papierkorb.php" class="<?= $aktuelleSeite === 'papierkorb' ? 'aktiv' : '' ?>"><?= Helpers::icon('papierkorb') ?> <?= Helpers::e(t('nav.papierkorb')) ?></a>
                     <a href="/erscheinungsbild.php" class="<?= $aktuelleSeite === 'erscheinungsbild' ? 'aktiv' : '' ?>"><?= Helpers::icon('palette') ?> <?= Helpers::e(t('nav.erscheinungsbild')) ?></a>
+                    <a href="/felder_ansicht.php" class="<?= $aktuelleSeite === 'felder_ansicht' ? 'aktiv' : '' ?>"><?= Helpers::icon('datei') ?> <?= Helpers::e(t('nav.felder_ansicht')) ?></a>
                     <a href="/rechtliche_angaben.php" class="<?= $aktuelleSeite === 'rechtliche_angaben' ? 'aktiv' : '' ?>"><?= Helpers::icon('dokument') ?> <?= Helpers::e(t('nav.rechtliche_angaben')) ?></a>
                     <a href="/system.php" class="<?= $aktuelleSeite === 'system' ? 'aktiv' : '' ?>"><?= Helpers::icon('zahnrad') ?> <?= Helpers::e(t('nav.system')) ?></a>
                 </div>

@@ -94,6 +94,15 @@ final class I18n
             $text = str_replace('{' . $name . '}', (string) $wert, $text);
         }
 
+        // {feld:ort} setzt die wirksame Beschriftung eines Feldes ein (ohne Einheit),
+        // {feld:ort:klein} kleingeschrieben für die Satzmitte im Englischen.
+        if (str_contains($text, '{feld:')) {
+            $text = (string) preg_replace_callback('/\{feld:([a-z_]+)(:klein)?\}/', static function (array $m): string {
+                $name = self::t('feld.' . $m[1] . '.export');
+                return ($m[2] ?? '') !== '' ? mb_strtolower(mb_substr($name, 0, 1)) . mb_substr($name, 1) : $name;
+            }, $text);
+        }
+
         return $text;
     }
 

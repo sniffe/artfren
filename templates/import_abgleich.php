@@ -22,6 +22,10 @@ $zeigeListe = static function (array $eintraege, int $max = 15, bool $mitUntersc
             $felder = array_map(static fn($f) => TabellenImport::zielfelder()[$f] ?? $f, $eintrag['unterschiede']);
             echo ' <span class="text-sekundaer">(' . Helpers::e(implode(', ', $felder)) . ')</span>';
         }
+        if (!empty($eintrag['standard'])) {
+            $felder = array_map(static fn($f) => TabellenImport::zielfelder()[$f] ?? $f, $eintrag['standard']);
+            echo ' <span class="text-sekundaer">(' . Helpers::e(t('import.standardwert', ['felder' => implode(', ', $felder)])) . ')</span>';
+        }
         if (isset($d['bild_dateiname']) && $d['bild_dateiname'] !== null && !$mitUnterschieden) {
             echo ' <span class="text-sekundaer">– ' . Helpers::e($d['bild_dateiname']) . '</span>';
         }

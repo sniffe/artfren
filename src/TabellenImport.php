@@ -313,7 +313,8 @@ final class TabellenImport
 
     public static function mappingFehler(array $mapping): ?string
     {
-        $fehlend = array_diff(self::PFLICHTFELDER, $mapping);
+        // Ein Pflichtfeld mit Standardwert (Felder und Ansicht) muss nicht in der Datei stehen.
+        $fehlend = array_diff(self::PFLICHTFELDER, $mapping, array_keys(Ansicht::standardwerte()));
         if ($fehlend !== []) {
             $zielfelder = self::zielfelder();
             $namen = array_map(static fn($f) => $zielfelder[$f], $fehlend);
@@ -469,10 +470,24 @@ final class TabellenImport
         $ergebnis = ['neu' => [], 'geaendert' => [], 'geschuetzt' => [], 'unveraendert' => 0, 'fehlerBild' => [], 'duplikate' => [], 'imPapierkorb' => []];
         $vorkommen = [];
         $verwendet = [];
+        $standard = Ansicht::standardwerte();
 
         foreach ($zeilen as $eintrag) {
             $daten = $eintrag['daten'];
             $schluessel = self::abgleichsschluessel($daten);
+            // Standardwerte (Felder und Ansicht) für leere oder nicht zugeordnete Felder. Sie gelten
+            // nur für neue Werke. Zum Wiedererkennen zählt zuerst der Schlüssel aus der Datei wie
+            // bis 1.2.7; nur wenn er nichts findet, der Schlüssel mit Standardwerten (Werke, die
+            // mit Standardwert angelegt wurden).
+            $mitStandard = $daten;
+            $eingesetzt = [];
+            foreach ($standard as $feld => $wert) {
+                if (($daten[$feld] ?? null) === null) {
+                    $mitStandard[$feld] = $wert;
+                    $eingesetzt[] = $feld;
+                }
+            }
+            $schluesselStandard = self::abgleichsschluessel($mitStandard);
             $vorkommen[$schluessel] = ($vorkommen[$schluessel] ?? 0) + 1;
             if ($vorkommen[$schluessel] > 1) {
                 $ergebnis['duplikate'][] = $eintrag;
@@ -509,13 +524,29 @@ final class TabellenImport
                     }
                 }
             }
+            if ($vorhanden === null && $schluesselStandard !== $schluessel) {
+                foreach (array_merge($bestand[$schluesselStandard] ?? [], array_map(
+                    static fn(int $id): array => $nachId[$id] ?? [],
+                    $aliase[$schluesselStandard] ?? [],
+                )) as $row) {
+                    if ($row !== [] && !isset($verwendet[(int) $row['id']])) {
+                        $vorhanden = $row;
+                        $schluessel = $schluesselStandard;
+                        break;
+                    }
+                }
+            }
             if ($vorhanden === null) {
                 // Tombstone vorhanden? Dann diese Zeile überspringen (nicht neu anlegen).
-                $grabVorhanden = ($grabsteine[$schluessel] ?? 0) - ($grabsteineVerwendet[$schluessel] ?? 0);
-                if ($grabVorhanden > 0) {
-                    $grabsteineVerwendet[$schluessel] = ($grabsteineVerwendet[$schluessel] ?? 0) + 1;
-                    continue;
+                foreach (array_unique([$schluessel, $schluesselStandard]) as $k) {
+                    $grabVorhanden = ($grabsteine[$k] ?? 0) - ($grabsteineVerwendet[$k] ?? 0);
+                    if ($grabVorhanden > 0) {
+                        $grabsteineVerwendet[$k] = ($grabsteineVerwendet[$k] ?? 0) + 1;
+                        continue 2;
+                    }
                 }
+                $eintrag['daten'] = $mitStandard;
+                $eintrag['standard'] = $eingesetzt;
                 $ergebnis['neu'][] = $eintrag;
                 continue;
             }
@@ -527,6 +558,15 @@ final class TabellenImport
                 $ergebnis['imPapierkorb'][] = $eintrag;
                 continue;
             }
+
+            // Leer in der Datei, im Bestand der Standardwert: keine Änderung (sonst löschte ein
+            // erneuter Import Standardwerte, die beim Anlegen gesetzt wurden).
+            foreach ($standard as $feld => $wert) {
+                if (($daten[$feld] ?? null) === null && (string) ($vorhanden[$feld] ?? '') === $wert) {
+                    $daten[$feld] = $vorhanden[$feld];
+                }
+            }
+            $eintrag['daten'] = $daten;
 
             $unterschiede = [];
             foreach ($vergleich as $feld) {

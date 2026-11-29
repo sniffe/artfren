@@ -21,6 +21,8 @@ $neu = $id === 0;
 if ($neu) {
     $werk = array_fill_keys(\App\Felder::felder(), null);
     $werk = array_merge($werk, ['id' => 0, 'werktyp' => 'Bild', 'bearbeitet_am' => null, 'web_freigabe' => 0]);
+    // Standardwerte (Felder und Ansicht) nur beim Anlegen vorbelegen; sie bleiben änderbar.
+    $werk = array_merge($werk, Ansicht::standardwerte());
 } else {
     $werk = $repo->finde($id);
     if ($werk === null) {
