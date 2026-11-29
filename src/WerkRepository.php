@@ -44,6 +44,7 @@ final class WerkRepository
         'ankaufsjahr'  => 'k.ankaufjahr',
         'gekauft_von'  => 'k.ankauf',
         'ankaufswert'  => 'k.ankaufswert',
+        'werknummer'   => 'k.werknummer',
     ];
 
     public function __construct(private readonly PDO $pdo)
@@ -162,7 +163,7 @@ final class WerkRepository
 
         // Leere Werte immer ans Ende, unabhängig von der Richtung.
         $sql = self::basis() . " {$where}
-            ORDER BY ({$spalte} IS NULL OR {$spalte} = ''), {$spalte} {$richtung}, k.ort, k.maler, k.titel
+            ORDER BY ({$spalte} IS NULL OR {$spalte} = ''), " . self::sortierAusdruck($spalte, $richtung) . ", k.ort, k.maler, k.titel
             LIMIT :limit OFFSET :offset";
         $stmt = $this->pdo->prepare($sql);
         foreach ($params as $name => $wert) {
@@ -172,6 +173,18 @@ final class WerkRepository
         $stmt->bindValue('offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Sortierausdruck einer Spalte aus SORTIERUNGEN. Die Werksnummer ist Text: reine Zahlen
+     * kommen zuerst und numerisch (2 vor 10), danach alle anderen nach Text.
+     */
+    private static function sortierAusdruck(string $spalte, string $richtung): string
+    {
+        if ($spalte === 'k.werknummer') {
+            return "(k.werknummer GLOB '*[^0-9]*'), CAST(k.werknummer AS INTEGER) {$richtung}, k.werknummer COLLATE NOCASE {$richtung}";
+        }
+        return "{$spalte} {$richtung}";
     }
 
     /** @return string[] */

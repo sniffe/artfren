@@ -40,6 +40,9 @@ $feld = static function (string $name, string $label, string $wert, string $extr
     <div class="bearbeiten-raster">
         <div class="karte">
             <div class="feldreihe">
+                <?php $feld('werknummer', t('feld.werknummer'), (string) ($eingabe['werknummer'] ?? ''), 'maxlength="50"'); ?>
+            </div>
+            <div class="feldreihe">
                 <?php $feld('maler', t('feld.maler'), (string) $eingabe['maler'], 'list="liste-maler" maxlength="500"' . ($neu ? ' autofocus' : '')); ?>
                 <?php $feld('titel', t('feld.titel'), (string) $eingabe['titel'], 'maxlength="500"'); ?>
             </div>

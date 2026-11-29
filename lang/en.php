@@ -371,6 +371,7 @@ return [
     'werk_bearb.bild_nicht_gefunden' => 'The image file "{name}" does not exist in the images folder.',
 
     // ── Field labels (Felder.php) ─────────────────────────────────────────────
+    'feld.werknummer'           => 'Catalogue no.',
     'feld.ort'                  => 'Location',
     'feld.maler'                => 'Artist',
     'feld.titel'                => 'Title',
@@ -390,6 +391,7 @@ return [
     'feld.web_freigabe'         => 'Approved for web',
 
     // Export labels (no unit, for table headers)
+    'feld.werknummer.export'        => 'Catalogue no.',
     'feld.ort.export'               => 'Location',
     'feld.maler.export'             => 'Artist',
     'feld.titel.export'             => 'Title',
@@ -647,6 +649,8 @@ return [
     'datenpruef.unvollst_hinweis' => 'Location or artist is missing – import and matching may not work correctly for these works.',
     'datenpruef.duplikate_titel'=> 'Duplicate location/artist/title combinations ({n})',
     'datenpruef.duplikate_hinweis' => 'Multiple works share the same combination. On import they are matched in order – unique titles (e.g. "untitled 1") prevent mix-ups.',
+    'datenpruef.nummern_titel'  => 'Duplicate {feld} ({n})',
+    'datenpruef.nummern_hinweis' => 'Several works share the same number. This is allowed; check whether it is intended.',
     'datenpruef.anzahl'         => 'Count',
 
     // ── Appearance ───────────────────────────────────────────────────────────

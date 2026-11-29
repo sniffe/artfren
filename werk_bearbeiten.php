@@ -68,6 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fehler[] = t('werk_bearb.zu_lang', ['feld' => $feld, 'max' => 5000]);
         }
     }
+    $eingabe['werknummer'] = $text('werknummer');
+    if ($eingabe['werknummer'] !== null && mb_strlen($eingabe['werknummer']) > 50) {
+        $fehler[] = t('werk_bearb.zu_lang', ['feld' => t('feld.werknummer'), 'max' => 50]);
+    }
     if ($eingabe['maler'] === null && $eingabe['titel'] === null) {
         $fehler[] = t('werk_bearb.maler_titel');
     }

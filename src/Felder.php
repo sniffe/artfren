@@ -39,6 +39,20 @@ final class Felder
         self::$cache = [
             // ----- Stammdaten ------------------------------------------------
             [
+                'key'            => 'werknummer',
+                'label'          => 'feld.werknummer',
+                'typ'            => 'text',
+                'gruppe'         => 'Stammdaten',
+                'import_alias'   => ['werknummer', 'werksnummer', 'werkid', 'werksid', 'werkskennung', 'wvnr', 'catalognumber'],
+                'export_label'   => 'feld.werknummer.export',
+                'in_detail'      => true,
+                'in_pdf'         => false,
+                'oeffentlich'    => 'waehlbar',
+                'oeffentlich_std'=> false,
+                'sensibel'       => false,
+                'pflicht'        => false,
+            ],
+            [
                 'key'            => 'ort',
                 'label'          => 'feld.ort',
                 'typ'            => 'text',
@@ -428,6 +442,8 @@ final class Felder
             'bild_dateiname_6'       => t('feld.bild_dateiname_n', ['n' => 6]),
             'bild_dateiname_7'       => t('feld.bild_dateiname_n', ['n' => 7]),
             'bild_dateiname_8'       => t('feld.bild_dateiname_n', ['n' => 8]),
+            // Ab v1.2.8 angehängt
+            'werknummer'             => self::exportLabel('werknummer'),
         ];
     }
 }

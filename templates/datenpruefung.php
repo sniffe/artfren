@@ -6,6 +6,7 @@
 /** @var array $werkUnvollstaendig */
 /** @var int $anzahlUnvollstaendig */
 /** @var array $duplikate */
+/** @var array $doppelteNummern */
 declare(strict_types=1);
 
 use App\Helpers;
@@ -81,6 +82,29 @@ $zeigeWerkliste = static function (array $werke, int $gesamt, int $max = 50): vo
                 <td class="text-klein"><?= Helpers::e($d['ort'] ?? '') ?></td>
                 <td class="text-klein"><?= Helpers::e($d['maler'] ?? '') ?></td>
                 <td class="text-klein"><?= Helpers::e($d['titel'] ?? '') ?></td>
+                <td class="num text-klein"><?= (int) $d['anzahl'] ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+<?php endif; ?>
+
+<?php if ($doppelteNummern): ?>
+<div class="karte mt-m">
+    <h3><?= Helpers::e(t('datenpruef.nummern_titel', ['n' => count($doppelteNummern), 'feld' => t('feld.werknummer')])) ?></h3>
+    <p class="text-klein text-sekundaer"><?= Helpers::e(t('datenpruef.nummern_hinweis')) ?></p>
+    <table class="liste">
+        <thead>
+            <tr>
+                <th><?= Helpers::e(t('feld.werknummer')) ?></th>
+                <th class="num"><?= Helpers::e(t('datenpruef.anzahl')) ?></th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($doppelteNummern as $d): ?>
+            <tr>
+                <td class="text-klein"><a href="/werke.php?q=<?= rawurlencode((string) $d['werknummer']) ?>"><?= Helpers::e((string) $d['werknummer']) ?></a></td>
                 <td class="num text-klein"><?= (int) $d['anzahl'] ?></td>
             </tr>
         <?php endforeach; ?>

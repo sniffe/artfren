@@ -371,6 +371,7 @@ return [
     'werk_bearb.bild_nicht_gefunden' => 'Die Bilddatei „{name}“ gibt es im Bilder-Ordner nicht.',
 
     // ── Feld-Labels (Felder.php) ─────────────────────────────────────────────
+    'feld.werknummer'           => 'Werksnummer',
     'feld.ort'                  => 'Ort',
     'feld.maler'                => 'Künstler',
     'feld.titel'                => 'Titel',
@@ -390,6 +391,7 @@ return [
     'feld.web_freigabe'         => 'Für Web freigegeben',
 
     // Export-Labels (ohne Einheit, für Tabellen-Header)
+    'feld.werknummer.export'        => 'Werksnummer',
     'feld.ort.export'               => 'Ort',
     'feld.maler.export'             => 'Künstler',
     'feld.titel.export'             => 'Titel',
@@ -647,6 +649,8 @@ return [
     'datenpruef.unvollst_hinweis' => 'Ort oder Künstler fehlt – Import und Abgleich funktionieren für diese Werke möglicherweise nicht korrekt.',
     'datenpruef.duplikate_titel'=> 'Doppelte Ort/Künstler/Titel-Kombinationen ({n})',
     'datenpruef.duplikate_hinweis' => 'Mehrere Werke teilen dieselbe Kombination. Beim Import werden sie der Reihe nach zugeordnet – eindeutige Titel (z. B. „o.T. 1“) verhindern Verwechslungen.',
+    'datenpruef.nummern_titel'  => 'Doppelte {feld} ({n})',
+    'datenpruef.nummern_hinweis' => 'Mehrere Werke haben dieselbe Nummer. Das ist erlaubt; prüfe, ob es so gewollt ist.',
     'datenpruef.anzahl'         => 'Anzahl',
 
     // ── Erscheinungsbild ─────────────────────────────────────────────────────

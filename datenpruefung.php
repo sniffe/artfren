@@ -58,6 +58,17 @@ $duplikateStmt = $pdo->query(
 );
 $duplikate = $duplikateStmt->fetchAll();
 
+// Doppelte Werksnummern: erlaubt, aber ein Hinweis (gelöschte Werke zählen nicht).
+$doppelteNummern = $pdo->query(
+    "SELECT werknummer, COUNT(*) AS anzahl
+     FROM kunstwerke
+     WHERE werknummer IS NOT NULL AND werknummer != '' AND geloescht_am IS NULL
+     GROUP BY werknummer
+     HAVING COUNT(*) > 1
+     ORDER BY werknummer
+     LIMIT 100"
+)->fetchAll();
+
 render('datenpruefung', [
     'titel' => t('datenpruef.titel'),
     'aktuelleSeite' => 'datenpruefung',
@@ -68,4 +79,5 @@ render('datenpruefung', [
     'werkUnvollstaendig' => $werkUnvollstaendig,
     'anzahlUnvollstaendig' => $anzahlUnvollstaendig,
     'duplikate' => $duplikate,
+    'doppelteNummern' => $doppelteNummern,
 ]);
