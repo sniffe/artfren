@@ -33,8 +33,8 @@ Zielversion **1.2.8** (Schema 12). Gilt für alle Ausgangslagen: Live läuft noc
 - [ ] Eine Seite im Browser aufrufen. Die Migrationen laufen automatisch.
 - [ ] Unter **System** prüfen:
   - Anwendungsversion `1.2.8`
-  - Schema-Version `11 / 11`
-  - In `data/` liegt eine Datei `pre-migration-*-to-11-*.sqlite` (Snapshot vor der Migration)
+  - Schema-Version `12 / 12`
+  - In `data/` liegt eine Datei `pre-migration-*-to-12-*.sqlite` (Snapshot vor der Migration)
   - Vollständigkeitsprüfung ohne Befund: keine fehlenden und keine abweichenden Dateien, keine rote Warnung zu fehlenden Schutzdateien
 - [ ] Falls "Das Programm ist noch nicht vollständig hochgeladen" erscheint: die genannten Ordner erneut hochladen.
 
@@ -107,5 +107,5 @@ Zielversion **1.2.8** (Schema 12). Gilt für alle Ausgangslagen: Live läuft noc
 ## 6. Notfall: zurück auf den alten Stand
 
 - [ ] Programmdateien der vorherigen Version wieder hochladen (ZIP von Tag `v1.2.7`, `v1.1.0` bzw. `v1.0`).
-- [ ] Datenbank zurückholen: die Snapshot-Datei `pre-migration-*-to-11-*.sqlite` als `data/kv_*.sqlite` einsetzen, oder das heute heruntergeladene Backup wiederherstellen.
+- [ ] Datenbank zurückholen: die Snapshot-Datei `pre-migration-*-to-12-*.sqlite` als `data/kv_*.sqlite` einsetzen, oder das heute heruntergeladene Backup wiederherstellen.
 - [ ] Bei "Es ist ein Fehler aufgetreten" mit Fehler-ID: `data/logs/php-fehler.log` per FTP holen und die Fehler-ID mitschicken.

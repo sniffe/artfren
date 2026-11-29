@@ -64,12 +64,17 @@ $feld = static function (string $name, string $label, string $wert, string $extr
                 <?php $feld('format', t('feld.format'), (string) $eingabe['format'], 'maxlength="500" placeholder="z. B. 120x100"'); ?>
                 <?php $feld('technik', t('feld.technik'), (string) $eingabe['technik'], 'maxlength="500"'); ?>
             </div>
+            <?php // Blendet das Feldset beide Ankauf-Felder aus, steht das Jahr mit Preis und Status in einer Zeile.
+            $jahrAllein = !\App\Ansicht::sichtbar('ankaufjahr') && !\App\Ansicht::sichtbar('ankauf'); ?>
+            <?php if (!$jahrAllein): ?>
             <div class="feldreihe">
                 <?php $feld('entstehungsjahr', t('feld.entstehungsjahr'), (string) $eingabe['entstehungsjahr'], 'inputmode="numeric" maxlength="20"'); ?>
                 <?php $feld('ankaufjahr', t('feld.ankaufjahr'), (string) $eingabe['ankaufjahr'], 'inputmode="numeric" maxlength="20"'); ?>
                 <?php $feld('ankauf', t('feld.ankauf'), (string) $eingabe['ankauf'], 'maxlength="500"'); ?>
             </div>
+            <?php endif; ?>
             <div class="feldreihe">
+                <?php if ($jahrAllein) { $feld('entstehungsjahr', t('feld.entstehungsjahr'), (string) $eingabe['entstehungsjahr'], 'inputmode="numeric" maxlength="20"'); } ?>
                 <?php $feld('ankaufswert', t('feld.ankaufswert'), $betrag($eingabe['ankaufswert']), 'inputmode="decimal" maxlength="30"'); ?>
                 <?php $feld('wert', t('feld.wert'), $betrag($eingabe['wert']), 'inputmode="decimal" maxlength="30"'); ?>
                 <div class="feld">

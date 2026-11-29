@@ -26,6 +26,9 @@ final class I18n
     /** @var array<string,string>|null */
     private static ?array $texteDE = null;
 
+    /** Schutz gegen Rekursion beim Auflösen von {feld:…}. */
+    private static bool $inFeldPlatzhalter = false;
+
     public static function setze(string $sprache): void
     {
         $sprache = isset(self::SPRACHEN[$sprache]) ? $sprache : 'de';
@@ -90,17 +93,30 @@ final class I18n
             }
         }
 
-        foreach ($params as $name => $wert) {
-            $text = str_replace('{' . $name . '}', (string) $wert, $text);
+        // {feld:ort} setzt die wirksame Beschriftung eines Feldes ein (ohne Einheit),
+        // {feld:ort:klein} kleingeschrieben für die Satzmitte im Englischen. Aufgelöst wird
+        // nur im Text der Sprachdatei, einmal und vor den Parametern: Beschriftungen und
+        // Parameterwerte (Benutzerdaten) werden nie selbst als Platzhalter gelesen.
+        if (!self::$inFeldPlatzhalter && str_contains($text, '{feld:')) {
+            self::$inFeldPlatzhalter = true;
+            try {
+                $text = (string) preg_replace_callback('/\{feld:([a-z_]+)(:klein)?\}/', static function (array $m): string {
+                    $name = self::t('feld.' . $m[1] . '.export');
+                    return ($m[2] ?? '') !== '' ? mb_strtolower(mb_substr($name, 0, 1)) . mb_substr($name, 1) : $name;
+                }, $text);
+            } finally {
+                self::$inFeldPlatzhalter = false;
+            }
         }
 
-        // {feld:ort} setzt die wirksame Beschriftung eines Feldes ein (ohne Einheit),
-        // {feld:ort:klein} kleingeschrieben für die Satzmitte im Englischen.
-        if (str_contains($text, '{feld:')) {
-            $text = (string) preg_replace_callback('/\{feld:([a-z_]+)(:klein)?\}/', static function (array $m): string {
-                $name = self::t('feld.' . $m[1] . '.export');
-                return ($m[2] ?? '') !== '' ? mb_strtolower(mb_substr($name, 0, 1)) . mb_substr($name, 1) : $name;
-            }, $text);
+        if ($params !== []) {
+            // In einem Durchgang ersetzen, damit ein Wert, der selbst wie {name} aussieht,
+            // nicht von einem späteren Parameter erneut ersetzt wird.
+            $ersatz = [];
+            foreach ($params as $name => $wert) {
+                $ersatz['{' . $name . '}'] = (string) $wert;
+            }
+            $text = strtr($text, $ersatz);
         }
 
         return $text;

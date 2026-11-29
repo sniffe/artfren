@@ -26,13 +26,17 @@ foreach (['entstehungsjahr' => 'jahr', 'wert' => 'wert'] as $f => $n) {
         $filter[$n . '_' . $g] = in_array($f, $angebot, true) ? $text($n . '_' . $g) : '';
     }
 }
-$filter['gruppe_modus'] = in_array('gruppe', $angebot, true) && $text('gruppe_modus') === 'nicht_in' ? 'nicht_in' : 'in';
+// Ohne Angabe gilt „in Gruppe“, die Auswahl zeigt dann aber neutral „–“.
+$filter['gruppe_modus'] = in_array('gruppe', $angebot, true) && in_array($text('gruppe_modus'), ['in', 'nicht_in'], true) ? $text('gruppe_modus') : '';
 $filter['filter_gruppe'] = in_array('gruppe', $angebot, true) && ctype_digit($text('filter_gruppe')) ? $text('filter_gruppe') : '';
 $filter['suche_felder'] = Ansicht::suche();
 
 $standardSortierung = Ansicht::sortierung();
-$sortierung = isset(WerkRepository::SORTIERUNGEN[$_GET['sort'] ?? '']) ? (string) $_GET['sort'] : WerkRepository::sortierSchluessel($standardSortierung['feld']);
-$absteigend = isset($_GET['sort']) ? ($_GET['richtung'] ?? '') === 'ab' : $standardSortierung['richtung'] === 'desc';
+// Sortieren nach einem ausgeblendeten Feld gilt nicht (auch nicht über die Adresse).
+$sortAngefragt = is_string($_GET['sort'] ?? null) && isset(WerkRepository::SORTIERUNGEN[$_GET['sort']])
+    && Ansicht::sichtbar(substr(WerkRepository::SORTIERUNGEN[$_GET['sort']], 2));
+$sortierung = $sortAngefragt ? (string) $_GET['sort'] : WerkRepository::sortierSchluessel($standardSortierung['feld']);
+$absteigend = $sortAngefragt ? ($_GET['richtung'] ?? '') === 'ab' : $standardSortierung['richtung'] === 'desc';
 $proSeite = 50;
 
 $gruppe = null;

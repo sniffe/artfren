@@ -36,12 +36,15 @@ $feldName = static fn(string $feld): string => \App\Felder::label($feld);
         <div class="set-auswahl">
             <?php foreach (array_keys(Ansicht::SETS) as $name): ?>
                 <label class="set-karte">
-                    <input type="radio" name="feldset" value="<?= Helpers::e($name) ?>" <?= $setName === $name ? 'checked' : '' ?>>
-                    <strong><?= Helpers::e(t('feldansicht.set_' . $name)) ?></strong>
+                    <span class="set-karte__kopf">
+                        <input type="radio" name="feldset" value="<?= Helpers::e($name) ?>" <?= $setName === $name ? 'checked' : '' ?>>
+                        <strong><?= Helpers::e(t('feldansicht.set_' . $name)) ?></strong>
+                    </span>
                     <span class="text-klein text-sekundaer"><?= Helpers::e(t('feldansicht.set_' . $name . '_beschr')) ?></span>
                 </label>
             <?php endforeach; ?>
         </div>
+        <p class="mt-m"><button type="submit" class="btn btn--primaer"><?= Helpers::e(t('allg.speichern')) ?></button></p>
     </section>
 
     <section class="karte mt-m">

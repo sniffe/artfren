@@ -211,16 +211,26 @@ legend { font-family: var(--schrift-serif); font-style: italic; padding: 0 var(-
 
 .werkstatt-leiste { display: flex; gap: var(--abstand-m); align-items: flex-end; margin-bottom: var(--abstand-m); flex-wrap: wrap; }
 .werkstatt-leiste .feld { margin-bottom: 0; min-width: 220px; }
-.werkstatt-leiste .feld--filter { min-width: 150px; }
-.werkstatt-leiste .feld--schalter { min-width: 130px; }
-.werkstatt-leiste .feld--bereich { min-width: 200px; }
-.werkstatt-leiste .feld--gruppe { min-width: 280px; }
+/* Feste Breiten statt Mindestbreiten: Lädt die Webschrift nach, ändert sich der Umbruch der
+   Leiste nicht, und die Tabelle darunter springt nicht (Layout-Verschiebung). */
+.werkstatt-leiste .feld { flex: 0 0 220px; }
+.werkstatt-leiste .feld--filter { flex-basis: 160px; min-width: 0; }
+.werkstatt-leiste .feld--schalter { flex-basis: 140px; min-width: 0; }
+.werkstatt-leiste .feld--bereich { flex-basis: 200px; min-width: 0; }
+.werkstatt-leiste .feld--gruppe { flex-basis: 320px; min-width: 0; }
+.werkstatt-leiste .filter-felder { display: contents; }
+.werkstatt-leiste .filter-schalter { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.werkstatt-leiste .filter-schalter__knopf { display: none; }
+.werkstatt-leiste .filter-schalter:focus-visible + .filter-schalter__knopf { outline: 2px solid var(--farbe-akzent); outline-offset: 1px; }
+.werkstatt-leiste input[type=search], .werkstatt-leiste input[type=number], .werkstatt-leiste select, .werkstatt-leiste .btn { height: 36px; box-sizing: border-box; }
+.werkstatt-leiste .schalter-beschriftung { height: 36px; }
 .werkstatt-leiste .feld-titel { display: block; font-size: var(--schrift-groesse-klein); color: var(--farbe-text-sekundaer); margin-bottom: 2px; }
 .werkstatt-leiste .schalter-beschriftung { display: inline-flex; align-items: center; gap: var(--abstand-s); color: var(--farbe-text); font-size: var(--schrift-groesse-basis); }
 .werkstatt-leiste .bereich,
-.werkstatt-leiste .gruppenfilter { display: flex; gap: var(--abstand-s); align-items: center; }
+.werkstatt-leiste .gruppenfilter { display: flex; gap: var(--abstand-s); align-items: center; flex-wrap: wrap; }
 .werkstatt-leiste .bereich input,
-.werkstatt-leiste .gruppenfilter select { flex: 1; min-width: 0; }
+.werkstatt-leiste .gruppenfilter select { flex: 1 1 120px; min-width: 0; }
+.werkstatt-leiste .gruppenfilter select[name=gruppe_modus] { flex: 0 1 130px; }
 
 table.werkliste { width: 100%; border-collapse: collapse; background: var(--farbe-flaeche); }
 table.werkliste th {
@@ -420,22 +430,34 @@ svg { fill: currentColor; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--abstand-m); gap: var(--abstand-m); flex-wrap: wrap; }
 .toolbar-aktionen { display: flex; gap: var(--abstand-s); flex-wrap: wrap; }
 .toolbar__titel { margin: 0; }
+.feld--schmal { max-width: 240px; }
+/* Platzhalter tragen hier Inhalt (z. B. den geltenden Standardbegriff): Kontrast wie Hilfetext. */
+::placeholder { color: var(--farbe-text-sekundaer); opacity: 1; }
 
 /* ---------- Felder und Ansicht ---------- */
 .set-auswahl { display: grid; gap: var(--abstand-m); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.set-karte__kopf { display: flex; align-items: center; gap: var(--abstand-s); }
+.set-karte__kopf input { margin: 0; }
 .set-karte { display: flex; flex-direction: column; gap: var(--abstand-s); padding: var(--abstand-m); border: 1px solid var(--farbe-linie); border-radius: var(--radius); color: var(--farbe-text); font-size: var(--schrift-groesse-basis); cursor: pointer; }
 .set-karte:has(input:checked) { border-color: var(--farbe-akzent); box-shadow: inset 0 0 0 1px var(--farbe-akzent); }
 table.beschriftungen td { vertical-align: middle; }
 table.beschriftungen tr.beschriftung-export td:first-child { padding-left: var(--abstand-l); color: var(--farbe-text-sekundaer); }
 
 @media (max-width: 720px) {
+    .werkstatt-leiste .feld, .werkstatt-leiste .feld--filter, .werkstatt-leiste .feld--schalter, .werkstatt-leiste .feld--bereich, .werkstatt-leiste .feld--gruppe { flex: 0 0 100%; }
+    .werkstatt-leiste .filter-schalter__knopf { display: inline-flex; }
+    .werkstatt-leiste .filter-felder { display: none; }
+    .werkstatt-leiste .filter-schalter:checked ~ .filter-felder { display: contents; }
+    .blaettern .btn { min-height: 40px; min-width: 40px; }
+    .blaettern__sprung input[type=number] { min-height: 40px; }
+    /* Karte ohne Bild: Platz für das Auswahlkästchen, damit es keinen Text verdeckt. */
+    table.werkliste tbody tr:not(:has(img.thumb)) { padding-top: 44px; }
     .blaettern__sprung { margin-left: 0; }
     table.beschriftungen thead { display: none; }
     table.beschriftungen tr { display: block; border-bottom: 1px solid var(--farbe-linie); padding: var(--abstand-s) 0; }
     table.beschriftungen td { display: block; border-bottom: none; padding: 2px 0; }
     table.beschriftungen td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; color: var(--farbe-text-sekundaer); font-size: var(--schrift-groesse-klein); }
     table.beschriftungen tr.beschriftung-export td:first-child { padding-left: var(--abstand-m); }
-    .werkstatt-leiste .feld { min-width: 100%; }
     .kopf { flex-wrap: wrap; gap: var(--abstand-s); }
     .nav-hamburger { display: inline-flex; }
     /* flex-basis 100 %: das aufgeklappte Menü steht immer in einer eigenen Zeile

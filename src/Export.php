@@ -68,7 +68,7 @@ final class Export
     public static function schreibeCsv($handle, iterable $werke): void
     {
         fwrite($handle, "\xEF\xBB\xBF"); // BOM, damit Excel UTF-8 erkennt
-        fputcsv($handle, array_values(self::spalten()), ';', '"', '');
+        fputcsv($handle, array_map([self::class, 'csvSicher'], array_values(self::spalten())), ';', '"', '');
         foreach ($werke as $werk) {
             fputcsv($handle, array_map([self::class, 'csvSicher'], self::werte($werk)), ';', '"', '');
         }
@@ -83,7 +83,8 @@ final class Export
 
         $spalte = 1;
         foreach (self::spalten() as $ueberschrift) {
-            $blatt->setCellValue(Coordinate::stringFromColumnIndex($spalte++) . '1', $ueberschrift);
+            // Überschriften sind änderbare Beschriftungen: immer als Text, nie als Formel.
+            $blatt->setCellValueExplicit(Coordinate::stringFromColumnIndex($spalte++) . '1', (string) $ueberschrift, DataType::TYPE_STRING);
         }
         $blatt->getStyle('1:1')->getFont()->setBold(true);
 

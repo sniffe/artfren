@@ -208,8 +208,9 @@ final class Ansicht
         $ergebnis = [];
         foreach (I18n::SPRACHEN as $sprache => $_) {
             foreach ((array) ($daten[$sprache] ?? []) as $k => $text) {
-                if (is_string($k) && is_string($text) && self::istBeschriftbar($k) && trim($text) !== '') {
-                    $ergebnis[$sprache][$k] = mb_substr(trim($text), 0, self::MAX_BESCHRIFTUNG);
+                $text = is_string($text) ? self::sauber($text) : '';
+                if (is_string($k) && self::istBeschriftbar($k) && $text !== '') {
+                    $ergebnis[$sprache][$k] = mb_substr($text, 0, self::MAX_BESCHRIFTUNG);
                 }
             }
         }
@@ -245,7 +246,7 @@ final class Ansicht
         $sauber = [];
         foreach (I18n::SPRACHEN as $sprache => $_) {
             foreach ((array) ($beschriftungen[$sprache] ?? []) as $k => $text) {
-                $text = is_scalar($text) ? trim((string) preg_replace('/\s+/u', ' ', (string) $text)) : '';
+                $text = is_scalar($text) ? self::sauber((string) $text) : '';
                 if (is_string($k) && self::istBeschriftbar($k) && $text !== '') {
                     $sauber[$sprache][$k] = mb_substr($text, 0, self::MAX_BESCHRIFTUNG);
                 }
@@ -266,6 +267,15 @@ final class Ansicht
     }
 
     // ------------------------------------------------------------ intern
+
+    /**
+     * Beschriftung bereinigen: eine Zeile, ohne geschweifte Klammern (sonst könnte sie wie
+     * ein Platzhalter {…} wirken) und ohne Steuerzeichen.
+     */
+    private static function sauber(string $text): string
+    {
+        return trim((string) preg_replace(['/[{}\x00-\x1F\x7F]/u', '/\s+/u'], ['', ' '], $text));
+    }
 
     /** @return array<string, mixed> */
     private static function wirksam(): array

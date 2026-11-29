@@ -99,6 +99,11 @@ $zelle = static function (string $sp, array $w): string {
         <label for="q"><?= Helpers::e(t('werke.suche_label')) ?></label>
         <input type="search" id="q" name="q" value="<?= Helpers::e($filter['q']) ?>" placeholder="<?= Helpers::e(t('werke.suche_placeholder')) ?>">
     </div>
+    <?php // Am Handy sind die Filter eingeklappt (reines CSS, kein JavaScript); mit aktivem Filter offen.
+    $aktiveFilter = count(array_filter($filterParameter, static fn(string $p): bool => !in_array($p, ['q', 'gruppe_modus'], true) && ($filter[$p] ?? '') !== '')); ?>
+    <input type="checkbox" id="filter-zeigen" class="filter-schalter" <?= $aktiveFilter > 0 ? 'checked' : '' ?>>
+    <label for="filter-zeigen" class="btn filter-schalter__knopf"><?= Helpers::e($aktiveFilter > 0 ? t('werke.filter_zeigen_aktiv', ['n' => $aktiveFilter]) : t('werke.filter_zeigen')) ?></label>
+    <div class="filter-felder">
     <?php foreach ($angebot as $baustein): ?>
         <?php if ($baustein === 'ort' || $baustein === 'maler' || isset($filterWerte[$baustein])):
             $optionen = $baustein === 'ort' ? $orte : ($baustein === 'maler' ? $malerListe : $filterWerte[$baustein]);
@@ -156,7 +161,8 @@ $zelle = static function (string $sp, array $w): string {
             <span class="feld-titel"><?= Helpers::e(t('werke.filter_gruppe')) ?></span>
             <span class="gruppenfilter">
                 <select name="gruppe_modus" aria-label="<?= Helpers::e(t('werke.filter_gruppe_modus')) ?>">
-                    <option value="in" <?= $filter['gruppe_modus'] !== 'nicht_in' ? 'selected' : '' ?>><?= Helpers::e(t('werke.in_gruppe')) ?></option>
+                    <option value="" <?= $filter['gruppe_modus'] === '' ? 'selected' : '' ?>><?= Helpers::e(t('werke.gruppe_modus_offen')) ?></option>
+                    <option value="in" <?= $filter['gruppe_modus'] === 'in' ? 'selected' : '' ?>><?= Helpers::e(t('werke.in_gruppe')) ?></option>
                     <option value="nicht_in" <?= $filter['gruppe_modus'] === 'nicht_in' ? 'selected' : '' ?>><?= Helpers::e(t('werke.nicht_in_gruppe')) ?></option>
                 </select>
                 <select name="filter_gruppe" aria-label="<?= Helpers::e(t('werke.filter_gruppe')) ?>">
@@ -169,6 +175,7 @@ $zelle = static function (string $sp, array $w): string {
         </div>
         <?php endif; ?>
     <?php endforeach; ?>
+    </div>
     <button type="submit" class="btn"><?= Helpers::e(t('werke.filtern')) ?></button>
     <?php if ($filterAktiv): ?>
         <a href="<?= Helpers::e($zuruecksetzen) ?>" class="btn"><?= Helpers::e(t('werke.filter_zuruecksetzen')) ?></a>

@@ -239,7 +239,8 @@ final class ExportProfile
     public static function hatSensibleFelder(array $profil): bool
     {
         $sensibel = array_column(
-            array_filter(Felder::alle(), static fn(array $f): bool => $f['sensibel']),
+            // Alle definierten Felder: die Warnung gilt auch, solange das Feldset ein Feld ausblendet.
+            array_filter(Felder::definiert(), static fn(array $f): bool => $f['sensibel']),
             'key', 'key'
         );
         foreach (array_map('trim', explode(',', (string) $profil['felder'])) as $key) {

@@ -91,7 +91,7 @@ require __DIR__ . '/_filterleiste.php';
             <div class="werk-etikett">
                 <div class="maler"><?= Helpers::e($w['maler']) ?></div>
                 <div class="titel"><?= Helpers::e($w['titel']) ?></div>
-                <div class="meta"><?= Helpers::e($w['technik']) ?><?= $w['entstehungsjahr'] ? ', ' . (int) $w['entstehungsjahr'] : '' ?></div>
+                <div class="meta"><?= Helpers::e(Helpers::werkMeta($w['technik'] ?? null, $w['entstehungsjahr'] ?? null)) ?></div>
             </div>
         </a>
     <?php endforeach; ?>
@@ -309,7 +309,7 @@ $richtungen = ['asc' => t('gruppe.richtung_auf'), 'desc' => t('gruppe.richtung_a
             </div>
         </fieldset>
 
-        <div class="feld">
+        <div class="feld feld--schmal">
             <label for="pro-seite"><?= Helpers::e(t('gruppe.pro_seite')) ?></label>
             <select id="pro-seite" name="pro_seite">
                 <option value=""><?= Helpers::e(t('gruppe.pro_seite_alle')) ?></option>

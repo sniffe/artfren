@@ -227,6 +227,7 @@ a { color: var(--farbe-akzent); }
 .blaettern { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; margin: 2rem 0; font-size: .9em; }
 .blaettern .btn { display: inline-block; padding: .35em .8em; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
 .blaettern__nummern, .blaettern__sprung { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.blaettern__aktuell { font-weight: 700; border-width: 2px; cursor: default; }
+.blaettern__aktuell { font-weight: 700; border-width: 2px; cursor: default; background: color-mix(in srgb, currentColor 14%, transparent); text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 720px) { .blaettern .btn, .blaettern__sprung input[type=number] { min-height: 40px; min-width: 40px; } }
 .blaettern__luecke { opacity: .6; }
 .blaettern__sprung input[type=number] { width: 5em; padding: .3em .4em; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; }

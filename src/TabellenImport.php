@@ -467,7 +467,7 @@ final class TabellenImport
         }
         $grabsteineVerwendet = [];
 
-        $ergebnis = ['neu' => [], 'geaendert' => [], 'geschuetzt' => [], 'unveraendert' => 0, 'fehlerBild' => [], 'duplikate' => [], 'imPapierkorb' => []];
+        $ergebnis = ['neu' => [], 'geaendert' => [], 'geschuetzt' => [], 'unveraendert' => 0, 'fehlerBild' => [], 'duplikate' => [], 'imPapierkorb' => [], 'ueberStandard' => []];
         $vorkommen = [];
         $verwendet = [];
         $standard = Ansicht::standardwerte();
@@ -532,6 +532,8 @@ final class TabellenImport
                     if ($row !== [] && !isset($verwendet[(int) $row['id']])) {
                         $vorhanden = $row;
                         $schluessel = $schluesselStandard;
+                        // In der Vorschau kenntlich machen: erkannt nur über Standardwerte.
+                        $eintrag['ueber_standard'] = $eingesetzt;
                         break;
                     }
                 }
@@ -577,6 +579,9 @@ final class TabellenImport
 
             if ($unterschiede === []) {
                 $ergebnis['unveraendert']++;
+                if (isset($eintrag['ueber_standard'])) {
+                    $ergebnis['ueberStandard'][] = $eintrag;
+                }
                 continue;
             }
             $eintrag['kunstwerk_id'] = (int) $vorhanden['id'];

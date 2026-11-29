@@ -22,6 +22,10 @@ $zeigeListe = static function (array $eintraege, int $max = 15, bool $mitUntersc
             $felder = array_map(static fn($f) => TabellenImport::zielfelder()[$f] ?? $f, $eintrag['unterschiede']);
             echo ' <span class="text-sekundaer">(' . Helpers::e(implode(', ', $felder)) . ')</span>';
         }
+        if (!empty($eintrag['ueber_standard'])) {
+            $felder = array_map(static fn($f) => TabellenImport::zielfelder()[$f] ?? $f, $eintrag['ueber_standard']);
+            echo ' <span class="text-sekundaer">(' . Helpers::e(t('import.ueber_standard', ['felder' => implode(', ', $felder)])) . ')</span>';
+        }
         if (!empty($eintrag['standard'])) {
             $felder = array_map(static fn($f) => TabellenImport::zielfelder()[$f] ?? $f, $eintrag['standard']);
             echo ' <span class="text-sekundaer">(' . Helpers::e(t('import.standardwert', ['felder' => implode(', ', $felder)])) . ')</span>';
@@ -61,6 +65,14 @@ require __DIR__ . '/_import_reiter.php';
     <div class="karte"><strong><?= count($abgleich['fehlerBild']) ?></strong><span class="text-klein text-sekundaer"><?= Helpers::e(t('import.kachel_bild_fehlt')) ?></span></div>
     <?php if ($abgleich['imPapierkorb']): ?><div class="karte"><strong><?= count($abgleich['imPapierkorb']) ?></strong><span class="text-klein text-sekundaer"><?= Helpers::e(t('import.kachel_papierkorb')) ?></span></div><?php endif; ?>
 </div>
+
+<?php $ueberStandard = array_merge($abgleich['ueberStandard'] ?? [], array_values(array_filter(array_merge($abgleich['geaendert'], $abgleich['geschuetzt']), static fn(array $e): bool => !empty($e['ueber_standard'])))); ?>
+<?php if ($ueberStandard): ?>
+    <div class="flash flash--hinweis mt-m">
+        <?= Helpers::e(t('import.ueber_standard_hinweis', ['n' => count($ueberStandard)])) ?>
+        <ul class="text-klein"><?php $zeigeListe($ueberStandard); ?></ul>
+    </div>
+<?php endif; ?>
 
 <?php if ($nichtZugeordnet): ?>
     <div class="flash flash--hinweis mt-m"><?= Helpers::e(t('import.nicht_zugeordnet', ['felder' => implode(', ', array_map(static fn($f) => TabellenImport::zielfelder()[$f] ?? $f, $nichtZugeordnet))])) ?></div>
