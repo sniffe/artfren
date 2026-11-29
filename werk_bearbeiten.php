@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/upload_pruefung.php';
 require __DIR__ . '/src/bootstrap.php';
 
+use App\Ansicht;
 use App\Auth;
 use App\Bilder;
 use App\BildUpload;
@@ -18,7 +19,7 @@ $repo = WerkRepository::neu();
 $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 $neu = $id === 0;
 if ($neu) {
-    $werk = array_fill_keys(WerkRepository::bearbeitbareFelder(), null);
+    $werk = array_fill_keys(\App\Felder::felder(), null);
     $werk = array_merge($werk, ['id' => 0, 'werktyp' => 'Bild', 'bearbeitet_am' => null, 'web_freigabe' => 0]);
 } else {
     $werk = $repo->finde($id);
@@ -56,19 +57,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Mehrzeilige Textfelder: Zeilenumbrüche erhalten, nur normalisieren
     $langtext = static fn(string $feld): ?string => ($w = trim((string) preg_replace('/\r\n?/', "\n", (string) ($_POST[$feld] ?? '')))) === '' ? null : $w;
 
-    foreach (['ort', 'maler', 'titel', 'format', 'technik', 'ankauf', 'herkunft', 'copyright'] as $feld) {
+    // Vom Feldset ausgeblendete Felder kommen nicht im Formular vor und bleiben unverändert.
+    $sichtbar = static fn(string $feld): bool => Ansicht::sichtbar($feld);
+    foreach (array_filter(['ort', 'maler', 'titel', 'format', 'technik', 'ankauf', 'herkunft', 'copyright'], $sichtbar) as $feld) {
         $eingabe[$feld] = $text($feld);
         if ($eingabe[$feld] !== null && mb_strlen($eingabe[$feld]) > 500) {
             $fehler[] = t('werk_bearb.zu_lang', ['feld' => $feld, 'max' => 500]);
         }
     }
-    foreach (['beschreibung_oeffentlich', 'beschreibung_intern'] as $feld) {
+    foreach (array_filter(['beschreibung_oeffentlich', 'beschreibung_intern'], $sichtbar) as $feld) {
         $eingabe[$feld] = $langtext($feld);
         if ($eingabe[$feld] !== null && mb_strlen($eingabe[$feld]) > 5000) {
             $fehler[] = t('werk_bearb.zu_lang', ['feld' => $feld, 'max' => 5000]);
         }
     }
-    $eingabe['werknummer'] = $text('werknummer');
+    $eingabe['werknummer'] = $sichtbar('werknummer') ? $text('werknummer') : ($werk['werknummer'] ?? null);
     if ($eingabe['werknummer'] !== null && mb_strlen($eingabe['werknummer']) > 50) {
         $fehler[] = t('werk_bearb.zu_lang', ['feld' => t('feld.werknummer'), 'max' => 50]);
     }
@@ -76,14 +79,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler[] = t('werk_bearb.maler_titel');
     }
 
-    foreach (['entstehungsjahr' => t('feld.entstehungsjahr'), 'ankaufjahr' => t('feld.ankaufjahr')] as $feld => $label) {
+    foreach (array_filter(['entstehungsjahr' => t('feld.entstehungsjahr'), 'ankaufjahr' => t('feld.ankaufjahr')], $sichtbar, ARRAY_FILTER_USE_KEY) as $feld => $label) {
         $roh = $text($feld);
         $eingabe[$feld] = Helpers::parseJahr($roh);
         if ($roh !== null && ($eingabe[$feld] === null || $eingabe[$feld] < 1000 || $eingabe[$feld] > 2200)) {
             $fehler[] = t('werk_bearb.jahr_ungueltig', ['label' => $label]);
         }
     }
-    foreach (['ankaufswert' => t('feld.ankaufswert'), 'wert' => t('feld.wert')] as $feld => $label) {
+    foreach (array_filter(['ankaufswert' => t('feld.ankaufswert'), 'wert' => t('feld.wert')], $sichtbar, ARRAY_FILTER_USE_KEY) as $feld => $label) {
         $roh = $text($feld);
         $eingabe[$feld] = Helpers::parseBetrag($roh);
         if ($roh !== null && $eingabe[$feld] === null) {

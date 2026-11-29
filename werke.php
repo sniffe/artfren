@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/upload_pruefung.php';
 require __DIR__ . '/src/bootstrap.php';
 
+use App\Ansicht;
 use App\Auth;
 use App\GruppeRepository;
 use App\Helpers;
@@ -12,16 +13,26 @@ use App\WerkRepository;
 Auth::requireAdmin();
 $werkRepo = WerkRepository::neu();
 
-$filter = [
-    'q'            => trim((string) ($_GET['q'] ?? '')),
-    'ort'          => trim((string) ($_GET['ort'] ?? '')),
-    'maler'        => trim((string) ($_GET['maler'] ?? '')),
-    'status'       => (string) ($_GET['status'] ?? ''),
-    'web_freigabe' => (string) ($_GET['web_freigabe'] ?? ''),
-    'ohne_bild'    => (string) ($_GET['ohne_bild'] ?? ''),
-];
-$sortierung = isset(WerkRepository::SORTIERUNGEN[$_GET['sort'] ?? '']) ? (string) $_GET['sort'] : 'ort';
-$absteigend = ($_GET['richtung'] ?? '') === 'ab';
+// Filter und Standardsortierung kommen aus dem Feldset. Parameter für Filter, die das Set
+// nicht anbietet, werden ignoriert (auch aus alten Lesezeichen).
+$angebot = Ansicht::filter();
+$text = static fn(string $n): string => is_scalar($_GET[$n] ?? null) ? mb_substr(trim((string) $_GET[$n]), 0, 200) : '';
+$filter = ['q' => $text('q')];
+foreach (['ort', 'maler', 'technik', 'herkunft', 'werktyp', 'format', 'status', 'web_freigabe', 'ohne_bild'] as $f) {
+    $filter[$f] = in_array($f, $angebot, true) ? $text($f) : '';
+}
+foreach (['entstehungsjahr' => 'jahr', 'wert' => 'wert'] as $f => $n) {
+    foreach (['von', 'bis'] as $g) {
+        $filter[$n . '_' . $g] = in_array($f, $angebot, true) ? $text($n . '_' . $g) : '';
+    }
+}
+$filter['gruppe_modus'] = in_array('gruppe', $angebot, true) && $text('gruppe_modus') === 'nicht_in' ? 'nicht_in' : 'in';
+$filter['filter_gruppe'] = in_array('gruppe', $angebot, true) && ctype_digit($text('filter_gruppe')) ? $text('filter_gruppe') : '';
+$filter['suche_felder'] = Ansicht::suche();
+
+$standardSortierung = Ansicht::sortierung();
+$sortierung = isset(WerkRepository::SORTIERUNGEN[$_GET['sort'] ?? '']) ? (string) $_GET['sort'] : WerkRepository::sortierSchluessel($standardSortierung['feld']);
+$absteigend = isset($_GET['sort']) ? ($_GET['richtung'] ?? '') === 'ab' : $standardSortierung['richtung'] === 'desc';
 $proSeite = 50;
 
 $gruppe = null;
@@ -45,6 +56,13 @@ render('werke_liste', [
     'trefferIds' => $werkRepo->ids($filter),
     'orte' => $werkRepo->orte(),
     'malerListe' => $werkRepo->maler(),
+    'filterWerte' => array_combine(['technik', 'herkunft', 'werktyp', 'format'], array_map(
+        static fn(string $f): array => in_array($f, $angebot, true) ? $werkRepo->werte($f) : [],
+        ['technik', 'herkunft', 'werktyp', 'format'],
+    )),
+    'angebot' => $angebot,
+    'spalten' => Ansicht::spalten(),
+    'gruppenListe' => in_array('gruppe', $angebot, true) ? GruppeRepository::neu()->namen() : [],
     'filter' => $filter,
     'sortierung' => $sortierung,
     'absteigend' => $absteigend,

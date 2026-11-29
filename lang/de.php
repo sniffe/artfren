@@ -279,6 +279,12 @@ return [
     'werke.alle_orte'           => 'alle Orte',
     'werke.alle_kuenstler'      => 'alle Künstler',
     'werke.alle_status'         => 'alle',
+    'werke.alle_werte' => 'alle',
+    'werke.filter_gruppe' => 'Gruppe',
+    'werke.filter_gruppe_modus' => 'in oder nicht in der Gruppe',
+    'werke.in_gruppe' => 'in Gruppe',
+    'werke.nicht_in_gruppe' => 'nicht in Gruppe',
+    'werke.gruppe_waehlen' => '– Gruppe wählen –',
     'werke.ohne_markierung'     => 'ohne Markierung',
     'werke.web_freigabe_label'  => 'Web-Freigabe',
     'werke.freigegeben'         => 'freigegeben',
@@ -419,6 +425,7 @@ return [
     'feldgruppe.Status'         => 'Status',
 
     // Import: ignorieren
+    'feld.ausgeblendet_zusatz'  => '(ausgeblendet)',
     'feld.ignorieren'           => '– ignorieren –',
     'feld.bild_dateiname'       => 'Bild-Dateiname',
     'feld.bild_dateiname_n'     => 'Bild-Dateiname {n}',

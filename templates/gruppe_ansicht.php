@@ -34,7 +34,7 @@ $gruppeId = (int) $gruppe['id'];
         <h2 class="gruppenname"><?= Helpers::e($gruppe['name']) ?></h2>
         <p class="text-sekundaer text-klein">
             <?= Helpers::e(\App\I18n::plural(count($werke), 'gruppe.werke_zaehler', ['n' => count($werke)])) ?>
-            <?php if ($istAdmin && (float) ($summen['ankaufswert'] ?? 0) > 0): /* Ankaufswert nur für Admins */ ?> · <?= Helpers::e(t('gruppe.summe_ankaufswert', ['summe' => Helpers::formatGeld((float) $summen['ankaufswert'])])) ?><?php endif; ?>
+            <?php if ($istAdmin && \App\Ansicht::sichtbar('ankaufswert') && (float) ($summen['ankaufswert'] ?? 0) > 0): /* Ankaufswert nur für Admins und nur, wenn das Feldset ihn zeigt */ ?> · <?= Helpers::e(t('gruppe.summe_ankaufswert', ['summe' => Helpers::formatGeld((float) $summen['ankaufswert'])])) ?><?php endif; ?>
             <?php if ((float) ($summen['wert'] ?? 0) > 0): ?> · <?= Helpers::e(t('gruppe.summe_wert', ['summe' => Helpers::formatGeld((float) $summen['wert'])])) ?><?php endif; ?>
             · <?= Helpers::e(t('gruppe.erstellt_am', ['datum' => Helpers::formatDatum($gruppe['erstellt_am'], 'd.m.Y')])) ?>
             <?php if ($istAdmin): ?>
@@ -273,7 +273,7 @@ $richtungen = ['asc' => t('gruppe.richtung_auf'), 'desc' => t('gruppe.richtung_a
                     <label for="sortierung-feld-<?= $nr ?>"><?= Helpers::e(t('gruppe.sortierung_feld_' . $nr)) ?></label>
                     <select id="sortierung-feld-<?= $nr ?>" name="sortierung_feld_<?= $nr ?>">
                         <?php if ($nr === 2): ?><option value=""><?= Helpers::e(t('gruppe.kein_feld')) ?></option><?php endif; ?>
-                        <?php foreach (GruppenRegeln::SORTIER_FELDER as $f): ?>
+                        <?php foreach (GruppenRegeln::sortierFelder() as $f): ?>
                             <option value="<?= Helpers::e($f) ?>" <?= ($gewaehlt['feld'] ?? '') === $f ? 'selected' : '' ?>><?= Helpers::e(Felder::label($f)) ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -291,7 +291,7 @@ $richtungen = ['asc' => t('gruppe.richtung_auf'), 'desc' => t('gruppe.richtung_a
             <legend style="font-weight:600; padding:0 var(--abstand-xs);"><?= Helpers::e(t('gruppe.angebot_titel')) ?></legend>
             <p class="text-klein text-sekundaer"><?= Helpers::e(t('gruppe.angebot_hinweis')) ?></p>
             <div class="checkliste">
-                <?php foreach (GruppenRegeln::ANGEBOT as $f): ?>
+                <?php foreach (GruppenRegeln::angebotFelder() as $f): ?>
                     <label><input type="checkbox" name="angebot[]" value="<?= $f ?>" <?= in_array($f, $regeln['angebot'], true) ? 'checked' : '' ?>>
                         <?= Helpers::e($f === 'titel' ? t('filter.titel_enthaelt') : Felder::label($f)) ?></label>
                 <?php endforeach; ?>

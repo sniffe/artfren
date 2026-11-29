@@ -82,6 +82,14 @@ final class I18n
             $text = $texte[$key];
         }
 
+        // Feldbeschriftungen: Feldset und Installation dürfen sie ersetzen (siehe Ansicht).
+        if (str_starts_with($key, 'feld.') || str_starts_with($key, 'werke.spalte_')) {
+            $eigen = Ansicht::beschriftung($key, self::$aktiv);
+            if ($eigen !== null) {
+                $text = $eigen;
+            }
+        }
+
         foreach ($params as $name => $wert) {
             $text = str_replace('{' . $name . '}', (string) $wert, $text);
         }

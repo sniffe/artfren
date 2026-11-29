@@ -211,6 +211,16 @@ legend { font-family: var(--schrift-serif); font-style: italic; padding: 0 var(-
 
 .werkstatt-leiste { display: flex; gap: var(--abstand-m); align-items: flex-end; margin-bottom: var(--abstand-m); flex-wrap: wrap; }
 .werkstatt-leiste .feld { margin-bottom: 0; min-width: 220px; }
+.werkstatt-leiste .feld--filter { min-width: 150px; }
+.werkstatt-leiste .feld--schalter { min-width: 130px; }
+.werkstatt-leiste .feld--bereich { min-width: 200px; }
+.werkstatt-leiste .feld--gruppe { min-width: 280px; }
+.werkstatt-leiste .feld-titel { display: block; font-size: var(--schrift-groesse-klein); color: var(--farbe-text-sekundaer); margin-bottom: 2px; }
+.werkstatt-leiste .schalter-beschriftung { display: inline-flex; align-items: center; gap: var(--abstand-s); color: var(--farbe-text); font-size: var(--schrift-groesse-basis); }
+.werkstatt-leiste .bereich,
+.werkstatt-leiste .gruppenfilter { display: flex; gap: var(--abstand-s); align-items: center; }
+.werkstatt-leiste .bereich input,
+.werkstatt-leiste .gruppenfilter select { flex: 1; min-width: 0; }
 
 table.werkliste { width: 100%; border-collapse: collapse; background: var(--farbe-flaeche); }
 table.werkliste th {
@@ -405,6 +415,7 @@ svg { fill: currentColor; }
 .toolbar-aktionen { display: flex; gap: var(--abstand-s); flex-wrap: wrap; }
 
 @media (max-width: 720px) {
+    .werkstatt-leiste .feld { min-width: 100%; }
     .kopf { flex-wrap: wrap; gap: var(--abstand-s); }
     .nav-hamburger { display: inline-flex; }
     /* flex-basis 100 %: das aufgeklappte Menü steht immer in einer eigenen Zeile

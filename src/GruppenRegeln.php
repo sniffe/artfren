@@ -32,6 +32,18 @@ final class GruppenRegeln
     /** Filter als Bereich von/bis. */
     public const FILTER_BEREICHE = ['entstehungsjahr', 'wert'];
 
+    /** Sortierfelder, die das Feldset zeigt. @return string[] */
+    public static function sortierFelder(): array
+    {
+        return array_values(array_filter(self::SORTIER_FELDER, static fn(string $f): bool => Ansicht::sichtbar($f)));
+    }
+
+    /** Anbietbare Filter, die das Feldset zeigt. @return string[] */
+    public static function angebotFelder(): array
+    {
+        return array_values(array_filter(self::ANGEBOT, static fn(string $f): bool => Ansicht::sichtbar($f)));
+    }
+
     /** Alle anbietbaren Filter in fester Reihenfolge; 'titel' ist die Suche „Titel enthält“. */
     public const ANGEBOT = ['maler', 'technik', 'herkunft', 'ort', 'werktyp', 'format', 'entstehungsjahr', 'wert', 'titel'];
 
@@ -57,7 +69,8 @@ final class GruppenRegeln
         $felder = [];
         foreach (array_slice((array) ($daten['felder'] ?? []), 0, 2) as $f) {
             $feld = is_array($f) ? (string) ($f['feld'] ?? '') : '';
-            if (!in_array($feld, self::SORTIER_FELDER, true) || in_array($feld, array_column($felder, 'feld'), true)) {
+            // Vom Feldset ausgeblendete Felder gelten nicht (die gespeicherte Regel bleibt unverändert).
+            if (!in_array($feld, self::SORTIER_FELDER, true) || !Ansicht::sichtbar($feld) || in_array($feld, array_column($felder, 'feld'), true)) {
                 continue;
             }
             $felder[] = ['feld' => $feld, 'richtung' => ($f['richtung'] ?? '') === 'desc' ? 'desc' : 'asc'];
@@ -73,7 +86,7 @@ final class GruppenRegeln
     {
         $daten = self::alsArray($eingabe) ?? [];
         $gewaehlt = array_map('strval', array_filter($daten, 'is_scalar'));
-        return array_values(array_filter(self::ANGEBOT, static fn(string $k): bool => in_array($k, $gewaehlt, true)));
+        return array_values(array_filter(self::ANGEBOT, static fn(string $k): bool => in_array($k, $gewaehlt, true) && Ansicht::sichtbar($k)));
     }
 
     /**

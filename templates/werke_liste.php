@@ -3,7 +3,7 @@
 /** @var int[] $trefferIds */
 /** @var string[] $orte */
 /** @var string[] $malerListe */
-/** @var array{q: string, ort: string, maler: string, status: string, web_freigabe: string, ohne_bild: string} $filter */
+/** @var array<string, mixed> $filter */
 /** @var string $sortierung */
 /** @var bool $absteigend */
 /** @var int $seite */
@@ -13,6 +13,10 @@
 /** @var array|null $gruppe */
 /** @var int[] $aktuelleMitglieder */
 /** @var string[] $freieBilder */
+/** @var array<string, string[]> $filterWerte */
+/** @var string[] $angebot */
+/** @var string[] $spalten */
+/** @var array $gruppenListe */
 declare(strict_types=1);
 
 use App\Helpers;
@@ -35,11 +39,42 @@ $kopf = static function (string $feld, string $text, bool $zahl = false) use ($u
         . Helpers::e($url(['sort' => $feld, 'richtung' => $richtung, 'seite' => null])) . '">'
         . Helpers::e($text) . $pfeil . '</a></th>';
 };
-$filterAktiv = $filter['q'] !== '' || $filter['ort'] !== '' || $filter['maler'] !== ''
-    || $filter['status'] !== '' || $filter['web_freigabe'] !== '' || $filter['ohne_bild'] !== '';
+// Alle Filterparameter der Werkliste (zum Zurücksetzen und zur Erkennung „Filter aktiv“).
+$filterParameter = ['q', 'ort', 'maler', 'technik', 'herkunft', 'werktyp', 'format', 'jahr_von', 'jahr_bis', 'wert_von', 'wert_bis', 'status', 'web_freigabe', 'ohne_bild', 'filter_gruppe', 'gruppe_modus'];
+$filterAktiv = false;
+foreach ($filterParameter as $p) {
+    if ($p !== 'gruppe_modus' && ($filter[$p] ?? '') !== '') {
+        $filterAktiv = true;
+    }
+}
+$zuruecksetzen = $url(array_fill_keys(array_merge($filterParameter, ['seite']), null));
 // Tabellenkopf: "(€)"-Suffix weglassen, da Spaltenbreite begrenzt.
 $thLabel = static fn(string $key): string => str_replace(' (€)', '', t($key));
 $geldLocale = \App\I18n::aktiv() === 'de' ? 'de-DE' : 'en-US';
+
+// Spalten der Werkliste (Feldset): Sortierschlüssel, Beschriftung, Ausrichtung, Klasse.
+$spaltenDef = static function (string $sp) use ($thLabel): array {
+    return match ($sp) {
+        'bild'            => ['sort' => null, 'label' => t('werke.spalte_bild'), 'zahl' => false, 'klasse' => 'zelle-bild'],
+        'ort'             => ['sort' => 'ort', 'label' => t('werke.spalte_ort'), 'zahl' => false, 'klasse' => 'zelle-ort'],
+        'maler'           => ['sort' => 'maler', 'label' => t('feld.maler'), 'zahl' => false, 'klasse' => 'zelle-maler'],
+        'titel'           => ['sort' => 'titel', 'label' => t('feld.titel'), 'zahl' => false, 'klasse' => 'zelle-titel'],
+        'werknummer'      => ['sort' => 'werknummer', 'label' => t('feld.werknummer'), 'zahl' => false, 'klasse' => 'zelle-werknummer'],
+        'entstehungsjahr' => ['sort' => 'jahr', 'label' => t('werke.spalte_jahr'), 'zahl' => true, 'klasse' => 'num'],
+        'ankaufjahr'      => ['sort' => 'ankaufsjahr', 'label' => $thLabel('feld.ankaufjahr'), 'zahl' => true, 'klasse' => 'num'],
+        'ankauf'          => ['sort' => 'gekauft_von', 'label' => t('feld.ankauf'), 'zahl' => false, 'klasse' => ''],
+        'ankaufswert'     => ['sort' => 'ankaufswert', 'label' => $thLabel('feld.ankaufswert'), 'zahl' => true, 'klasse' => 'num'],
+        'wert'            => ['sort' => 'wert', 'label' => $thLabel('feld.wert'), 'zahl' => true, 'klasse' => 'num'],
+        default           => ['sort' => null, 'label' => \App\Felder::label($sp), 'zahl' => false, 'klasse' => ''],
+    };
+};
+$zelle = static function (string $sp, array $w): string {
+    $wert = $w[$sp] ?? null;
+    return match ($sp) {
+        'ankaufswert', 'wert' => Helpers::formatGeld($wert !== null ? (float) $wert : null),
+        default               => Helpers::e((string) ($wert ?? '')),
+    };
+};
 ?>
 <div data-auswahl-schluessel="<?= Helpers::e($auswahlSchluessel) ?>"
      data-geld-locale="<?= Helpers::e($geldLocale) ?>"
@@ -64,52 +99,79 @@ $geldLocale = \App\I18n::aktiv() === 'de' ? 'de-DE' : 'en-US';
         <label for="q"><?= Helpers::e(t('werke.suche_label')) ?></label>
         <input type="search" id="q" name="q" value="<?= Helpers::e($filter['q']) ?>" placeholder="<?= Helpers::e(t('werke.suche_placeholder')) ?>">
     </div>
-    <div class="feld">
-        <label for="ort"><?= Helpers::e(t('werke.spalte_ort')) ?></label>
-        <select id="ort" name="ort">
-            <option value=""><?= Helpers::e(t('werke.alle_orte')) ?></option>
-            <?php foreach ($orte as $ort): ?>
-                <option value="<?= Helpers::e($ort) ?>" <?= $filter['ort'] === $ort ? 'selected' : '' ?>><?= Helpers::e($ort) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div class="feld" style="min-width:150px;">
-        <label for="maler"><?= Helpers::e(t('feld.maler')) ?></label>
-        <select id="maler" name="maler">
-            <option value=""><?= Helpers::e(t('werke.alle_kuenstler')) ?></option>
-            <?php foreach ($malerListe as $m): ?>
-                <option value="<?= Helpers::e($m) ?>" <?= $filter['maler'] === $m ? 'selected' : '' ?>><?= Helpers::e($m) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div class="feld" style="min-width:150px;">
-        <label for="status"><?= Helpers::e(t('feld.status_farbe')) ?></label>
-        <select id="status" name="status">
-            <option value=""><?= Helpers::e(t('werke.alle_status')) ?></option>
-            <option value="ohne" <?= $filter['status'] === 'ohne' ? 'selected' : '' ?>><?= Helpers::e(t('werke.ohne_markierung')) ?></option>
-            <?php foreach (Helpers::STATUS_FARBEN as $wert => $label): ?>
-                <option value="<?= $wert ?>" <?= $filter['status'] === $wert ? 'selected' : '' ?>><?= Helpers::e(t('status.' . $wert)) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div class="feld" style="min-width:150px;">
-        <label for="web_freigabe"><?= Helpers::e(t('werke.web_freigabe_label')) ?></label>
-        <select id="web_freigabe" name="web_freigabe">
-            <option value=""><?= Helpers::e(t('werke.alle_status')) ?></option>
-            <option value="ja" <?= $filter['web_freigabe'] === 'ja' ? 'selected' : '' ?>><?= Helpers::e(t('werke.freigegeben')) ?></option>
-            <option value="nein" <?= $filter['web_freigabe'] === 'nein' ? 'selected' : '' ?>><?= Helpers::e(t('werke.nicht_freigegeben')) ?></option>
-        </select>
-    </div>
-    <div class="feld" style="min-width:130px;justify-content:flex-end;">
-        <label>&nbsp;</label>
-        <label style="display:inline-flex;align-items:center;gap:6px;color:var(--farbe-text);font-size:var(--schrift-groesse-basis);">
-            <input type="checkbox" name="ohne_bild" value="1" <?= $filter['ohne_bild'] ? 'checked' : '' ?>>
-            <?= Helpers::e(t('werke.ohne_bild')) ?>
-        </label>
-    </div>
+    <?php foreach ($angebot as $baustein): ?>
+        <?php if ($baustein === 'ort' || $baustein === 'maler' || isset($filterWerte[$baustein])):
+            $optionen = $baustein === 'ort' ? $orte : ($baustein === 'maler' ? $malerListe : $filterWerte[$baustein]);
+            $beschriftung = $baustein === 'ort' ? t('werke.spalte_ort') : \App\Felder::label($baustein); ?>
+        <div class="feld feld--filter">
+            <label for="filter-<?= $baustein ?>"><?= Helpers::e($beschriftung) ?></label>
+            <select id="filter-<?= $baustein ?>" name="<?= $baustein ?>">
+                <option value=""><?= Helpers::e(t('werke.alle_werte')) ?></option>
+                <?php foreach ($optionen as $wert): ?>
+                    <option value="<?= Helpers::e((string) $wert) ?>" <?= $filter[$baustein] === (string) $wert ? 'selected' : '' ?>><?= Helpers::e((string) $wert) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <?php elseif ($baustein === 'entstehungsjahr' || $baustein === 'wert'):
+            $n = $baustein === 'entstehungsjahr' ? 'jahr' : 'wert';
+            $schritt = $baustein === 'entstehungsjahr' ? '1' : '0.01'; ?>
+        <div class="feld feld--bereich">
+            <span class="feld-titel"><?= Helpers::e($baustein === 'entstehungsjahr' ? t('werke.spalte_jahr') : str_replace(' (€)', '', \App\Felder::label('wert'))) ?></span>
+            <span class="bereich">
+                <input type="number" name="<?= $n ?>_von" step="<?= $schritt ?>" value="<?= Helpers::e((string) $filter[$n . '_von']) ?>" placeholder="<?= Helpers::e(t('filter.von')) ?>" aria-label="<?= Helpers::e(t('filter.von')) ?>">
+                <span aria-hidden="true">–</span>
+                <input type="number" name="<?= $n ?>_bis" step="<?= $schritt ?>" value="<?= Helpers::e((string) $filter[$n . '_bis']) ?>" placeholder="<?= Helpers::e(t('filter.bis')) ?>" aria-label="<?= Helpers::e(t('filter.bis')) ?>">
+            </span>
+        </div>
+        <?php elseif ($baustein === 'status'): ?>
+        <div class="feld feld--filter">
+            <label for="status"><?= Helpers::e(t('feld.status_farbe')) ?></label>
+            <select id="status" name="status">
+                <option value=""><?= Helpers::e(t('werke.alle_status')) ?></option>
+                <option value="ohne" <?= $filter['status'] === 'ohne' ? 'selected' : '' ?>><?= Helpers::e(t('werke.ohne_markierung')) ?></option>
+                <?php foreach (Helpers::STATUS_FARBEN as $wert => $label): ?>
+                    <option value="<?= $wert ?>" <?= $filter['status'] === $wert ? 'selected' : '' ?>><?= Helpers::e(t('status.' . $wert)) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <?php elseif ($baustein === 'web_freigabe'): ?>
+        <div class="feld feld--filter">
+            <label for="web_freigabe"><?= Helpers::e(t('werke.web_freigabe_label')) ?></label>
+            <select id="web_freigabe" name="web_freigabe">
+                <option value=""><?= Helpers::e(t('werke.alle_status')) ?></option>
+                <option value="ja" <?= $filter['web_freigabe'] === 'ja' ? 'selected' : '' ?>><?= Helpers::e(t('werke.freigegeben')) ?></option>
+                <option value="nein" <?= $filter['web_freigabe'] === 'nein' ? 'selected' : '' ?>><?= Helpers::e(t('werke.nicht_freigegeben')) ?></option>
+            </select>
+        </div>
+        <?php elseif ($baustein === 'ohne_bild'): ?>
+        <div class="feld feld--schalter">
+            <span class="feld-titel" aria-hidden="true">&nbsp;</span>
+            <label class="schalter-beschriftung">
+                <input type="checkbox" name="ohne_bild" value="1" <?= $filter['ohne_bild'] ? 'checked' : '' ?>>
+                <?= Helpers::e(t('werke.ohne_bild')) ?>
+            </label>
+        </div>
+        <?php elseif ($baustein === 'gruppe'): ?>
+        <div class="feld feld--gruppe">
+            <span class="feld-titel"><?= Helpers::e(t('werke.filter_gruppe')) ?></span>
+            <span class="gruppenfilter">
+                <select name="gruppe_modus" aria-label="<?= Helpers::e(t('werke.filter_gruppe_modus')) ?>">
+                    <option value="in" <?= $filter['gruppe_modus'] !== 'nicht_in' ? 'selected' : '' ?>><?= Helpers::e(t('werke.in_gruppe')) ?></option>
+                    <option value="nicht_in" <?= $filter['gruppe_modus'] === 'nicht_in' ? 'selected' : '' ?>><?= Helpers::e(t('werke.nicht_in_gruppe')) ?></option>
+                </select>
+                <select name="filter_gruppe" aria-label="<?= Helpers::e(t('werke.filter_gruppe')) ?>">
+                    <option value=""><?= Helpers::e(t('werke.gruppe_waehlen')) ?></option>
+                    <?php foreach ($gruppenListe as $g): ?>
+                        <option value="<?= (int) $g['id'] ?>" <?= $filter['filter_gruppe'] === (string) $g['id'] ? 'selected' : '' ?>><?= Helpers::e($g['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </span>
+        </div>
+        <?php endif; ?>
+    <?php endforeach; ?>
     <button type="submit" class="btn"><?= Helpers::e(t('werke.filtern')) ?></button>
     <?php if ($filterAktiv): ?>
-        <a href="<?= Helpers::e($url(['q' => null, 'ort' => null, 'maler' => null, 'status' => null, 'web_freigabe' => null, 'ohne_bild' => null, 'seite' => null])) ?>" class="btn"><?= Helpers::e(t('werke.filter_zuruecksetzen')) ?></a>
+        <a href="<?= Helpers::e($zuruecksetzen) ?>" class="btn"><?= Helpers::e(t('werke.filter_zuruecksetzen')) ?></a>
     <?php endif; ?>
 </form>
 
@@ -125,17 +187,9 @@ $geldLocale = \App\I18n::aktiv() === 'de' ? 'de-DE' : 'en-US';
     <thead>
         <tr>
             <th></th>
-            <th><?= Helpers::e(t('werke.spalte_bild')) ?></th>
-            <?= $kopf('ort', t('werke.spalte_ort')) ?>
-            <?= $kopf('maler', t('feld.maler')) ?>
-            <?= $kopf('titel', t('feld.titel')) ?>
-            <th><?= Helpers::e(t('feld.format')) ?></th>
-            <th><?= Helpers::e(t('feld.technik')) ?></th>
-            <?= $kopf('jahr', t('werke.spalte_jahr'), true) ?>
-            <?= $kopf('ankaufsjahr', $thLabel('feld.ankaufjahr'), true) ?>
-            <?= $kopf('gekauft_von', t('feld.ankauf')) ?>
-            <?= $kopf('ankaufswert', $thLabel('feld.ankaufswert'), true) ?>
-            <?= $kopf('wert', $thLabel('feld.wert'), true) ?>
+            <?php foreach ($spalten as $sp): $d = $spaltenDef($sp); ?>
+                <?= $d['sort'] !== null ? $kopf($d['sort'], $d['label'], $d['zahl']) : '<th' . ($d['zahl'] ? ' class="num"' : '') . '>' . Helpers::e($d['label']) . '</th>' ?>
+            <?php endforeach; ?>
             <th></th>
         </tr>
     </thead>
@@ -147,39 +201,35 @@ $geldLocale = \App\I18n::aktiv() === 'de' ? 'de-DE' : 'en-US';
         $zeilenUrl = $url() . '#werk-' . (int) $w['id'];
         $werkText = trim(($w['maler'] ?? '') . ' – ' . ($w['titel'] ?? ''), ' –'); ?>
         <tr id="werk-<?= (int) $w['id'] ?>"
-            data-ankaufswert="<?= $w['ankaufswert'] !== null ? Helpers::e((string) $w['ankaufswert']) : '' ?>"
+            data-ankaufswert="<?= $w['ankaufswert'] !== null && \App\Ansicht::sichtbar('ankaufswert') ? Helpers::e((string) $w['ankaufswert']) : '' ?>"
             data-wert="<?= $w['wert'] !== null ? Helpers::e((string) $w['wert']) : '' ?>">
             <td class="zelle-auswahl" data-label="<?= Helpers::e(t('werke.auswahl_label')) ?>"><input type="checkbox" data-werk-id="<?= (int) $w['id'] ?>" aria-label="<?= Helpers::e(t('werke.auswahl_aria')) ?>"></td>
-            <td class="zelle-bild" data-label="<?= Helpers::e(t('werke.spalte_bild')) ?>">
-                <?php if ($thumb): ?>
-                    <div class="thumb-wrapper">
-                        <a href="/werk.php?id=<?= (int) $w['id'] ?>" class="thumb-link" tabindex="-1" aria-hidden="true"><img class="thumb" src="<?= Helpers::e($thumb) ?>"
-                             srcset="<?= Helpers::e($thumb) ?> 96w, <?= Helpers::e($bildMittel) ?> 800w"
-                             sizes="(max-width: 720px) 100vw, 48px" alt="" loading="lazy"></a>
-                        <?php if (($w['bild_anzahl'] ?? 1) > 1): ?>
-                            <span class="bild-anzahl-badge">+<?= (int) $w['bild_anzahl'] - 1 ?></span>
-                        <?php endif; ?>
-                    </div>
-                <?php else: ?>
-                    <button type="button" class="platzhalter-thumb platzhalter-thumb--aktiv"
-                            data-bild-zuweisen="<?= (int) $w['id'] ?>"
-                            data-werk-text="<?= Helpers::e($werkText) ?>"
-                            data-erwartet="<?= Helpers::e((string) $w['bild_dateiname']) ?>"
-                            data-ruecksprung="<?= Helpers::e($zeilenUrl) ?>"
-                            title="<?= $w['bild_dateiname'] ? Helpers::e(t('werke.bild_fehlt', ['name' => $w['bild_dateiname']])) : Helpers::e(t('werke.bild_hochladen')) ?>"
-                            aria-label="<?= Helpers::e(t('werke.bild_hochladen')) ?>">+</button>
-                <?php endif; ?>
-            </td>
-            <td class="zelle-ort" data-label="<?= Helpers::e(t('werke.spalte_ort')) ?>"><?= Helpers::e($w['ort']) ?></td>
-            <td class="zelle-maler" data-label="<?= Helpers::e(t('feld.maler')) ?>"><?= Helpers::e($w['maler']) ?></td>
-            <td class="zelle-titel" data-label="<?= Helpers::e(t('feld.titel')) ?>"><?= Helpers::e($w['titel']) ?></td>
-            <td data-label="<?= Helpers::e(t('feld.format')) ?>"><?= Helpers::e($w['format']) ?></td>
-            <td data-label="<?= Helpers::e(t('feld.technik')) ?>"><?= Helpers::e($w['technik']) ?></td>
-            <td data-label="<?= Helpers::e(t('werke.spalte_jahr')) ?>" class="num"><?= Helpers::e((string) $w['entstehungsjahr']) ?></td>
-            <td data-label="<?= Helpers::e($thLabel('feld.ankaufjahr')) ?>" class="num"><?= Helpers::e((string) ($w['ankaufjahr'] ?? '')) ?></td>
-            <td data-label="<?= Helpers::e(t('feld.ankauf')) ?>"><?= Helpers::e((string) ($w['ankauf'] ?? '')) ?></td>
-            <td data-label="<?= Helpers::e($thLabel('feld.ankaufswert')) ?>" class="num"><?= Helpers::formatGeld($w['ankaufswert'] !== null ? (float) $w['ankaufswert'] : null) ?></td>
-            <td data-label="<?= Helpers::e($thLabel('feld.wert')) ?>" class="num"><?= Helpers::formatGeld($w['wert'] !== null ? (float) $w['wert'] : null) ?></td>
+            <?php foreach ($spalten as $sp): $d = $spaltenDef($sp); ?>
+            <?php if ($sp === 'bild'): ?>
+                <td class="zelle-bild" data-label="<?= Helpers::e(t('werke.spalte_bild')) ?>">
+                    <?php if ($thumb): ?>
+                        <div class="thumb-wrapper">
+                            <a href="/werk.php?id=<?= (int) $w['id'] ?>" class="thumb-link" tabindex="-1" aria-hidden="true"><img class="thumb" src="<?= Helpers::e($thumb) ?>"
+                                 srcset="<?= Helpers::e($thumb) ?> 96w, <?= Helpers::e($bildMittel) ?> 800w"
+                                 sizes="(max-width: 720px) 100vw, 48px" alt="" loading="lazy"></a>
+                            <?php if (($w['bild_anzahl'] ?? 1) > 1): ?>
+                                <span class="bild-anzahl-badge">+<?= (int) $w['bild_anzahl'] - 1 ?></span>
+                            <?php endif; ?>
+                        </div>
+                    <?php else: ?>
+                        <button type="button" class="platzhalter-thumb platzhalter-thumb--aktiv"
+                                data-bild-zuweisen="<?= (int) $w['id'] ?>"
+                                data-werk-text="<?= Helpers::e($werkText) ?>"
+                                data-erwartet="<?= Helpers::e((string) $w['bild_dateiname']) ?>"
+                                data-ruecksprung="<?= Helpers::e($zeilenUrl) ?>"
+                                title="<?= $w['bild_dateiname'] ? Helpers::e(t('werke.bild_fehlt', ['name' => $w['bild_dateiname']])) : Helpers::e(t('werke.bild_hochladen')) ?>"
+                                aria-label="<?= Helpers::e(t('werke.bild_hochladen')) ?>">+</button>
+                    <?php endif; ?>
+                </td>
+            <?php else: ?>
+                <td<?= $d['klasse'] !== '' ? ' class="' . $d['klasse'] . '"' : '' ?> data-label="<?= Helpers::e($d['label']) ?>"><?= $zelle($sp, $w) ?></td>
+            <?php endif; ?>
+            <?php endforeach; ?>
             <td class="zelle-aktionen" data-label="" style="white-space:nowrap;">
                 <?php if ($w['status_farbe']): ?><span class="status-punkt status-punkt--<?= Helpers::e($w['status_farbe']) ?>" title="<?= Helpers::e(Helpers::statusLabel($w['status_farbe'])) ?>"></span><?php endif; ?>
                 <a href="/werk.php?id=<?= (int) $w['id'] ?>" class="ikon-link" title="<?= Helpers::e(t('werk.ansehen')) ?>" aria-label="<?= Helpers::e(t('werk.ansehen')) ?>"><?= Helpers::icon('auge') ?></a>
@@ -188,17 +238,22 @@ $geldLocale = \App\I18n::aktiv() === 'de' ? 'de-DE' : 'en-US';
         </tr>
     <?php endforeach; ?>
     <?php if (!$werke): ?>
-        <tr><td colspan="13" class="text-sekundaer"><?= Helpers::e(t('werke.leer')) ?></td></tr>
+        <tr><td colspan="<?= count($spalten) + 2 ?>" class="text-sekundaer"><?= Helpers::e(t('werke.leer')) ?></td></tr>
     <?php endif; ?>
     </tbody>
     <tfoot>
         <tr class="summen-zeile">
-            <td colspan="10" class="text-sekundaer text-klein">
+            <?php // Summen stehen unter Ankaufswert und Preis; der Text füllt die Spalten davor.
+            $summenSpalten = array_values(array_filter($spalten, static fn(string $sp): bool => in_array($sp, ['ankaufswert', 'wert'], true)));
+            $erste = $summenSpalten === [] ? count($spalten) : (int) array_search($summenSpalten[0], $spalten, true);
+            ?>
+            <td colspan="<?= $erste + 1 ?>" class="text-sekundaer text-klein">
                 <?= Helpers::e(t('werke.summe_label')) ?>
                 · <?= Helpers::e(t('werke.summe_info', ['n' => $gesamtAnzahl, 'm' => (int) ($summen['ohne_wert'] ?? 0)])) ?>
             </td>
-            <td class="num text-sekundaer text-klein"><?= Helpers::formatGeld((float) ($summen['ankaufswert'] ?? 0) ?: null) ?></td>
-            <td class="num text-sekundaer text-klein"><?= Helpers::formatGeld((float) ($summen['wert'] ?? 0) ?: null) ?></td>
+            <?php foreach (array_slice($spalten, $erste) as $sp): ?>
+                <td class="num text-sekundaer text-klein"><?= in_array($sp, ['ankaufswert', 'wert'], true) ? Helpers::formatGeld((float) ($summen[$sp] ?? 0) ?: null) : '' ?></td>
+            <?php endforeach; ?>
             <td></td>
         </tr>
     </tfoot>
@@ -221,7 +276,9 @@ $geldLocale = \App\I18n::aktiv() === 'de' ? 'de-DE' : 'en-US';
         <strong data-auswahl-zaehler>0</strong> <?= Helpers::e(t('gruppe_neu.zaehler_suffix')) ?>
         <span class="text-sekundaer" data-auswahl-summen hidden>
             · <?= Helpers::e(t('werke.auswahl_summe_wert', ['betrag' => ''])) ?><span data-auswahl-wert></span>
+            <?php if (\App\Ansicht::sichtbar('ankaufswert')): ?>
             · <?= Helpers::e(t('werke.auswahl_summe_ankaufswert', ['betrag' => ''])) ?><span data-auswahl-ankaufswert></span>
+            <?php endif; ?>
         </span>
     </span>
     <div class="toolbar-aktionen">

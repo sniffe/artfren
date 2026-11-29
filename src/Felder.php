@@ -29,8 +29,23 @@ final class Felder
 {
     private static ?array $cache = null;
 
-    /** @return array<int, array<string, mixed>> */
+    /**
+     * Felder, die das wirksame Feldset zeigt (Liste, Detail, Formular, Export, PDF, Web).
+     * Ausgeblendete Felder fehlen hier, ihre Daten bleiben erhalten.
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public static function alle(): array
+    {
+        return array_values(array_filter(self::definiert(), static fn(array $f): bool => Ansicht::sichtbar($f['key'])));
+    }
+
+    /**
+     * Alle definierten Felder, unabhängig vom Feldset (Import, Datenbank, Beschriftungen).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function definiert(): array
     {
         if (self::$cache !== null) {
             return self::$cache;
@@ -325,8 +340,8 @@ final class Felder
     }
 
     /**
-     * Keys aller per Formular und Import bearbeitbaren Felder
-     * (fuer WerkRepository::bearbeitbareFelder()).
+     * Keys der im Formular bearbeitbaren Felder (fuer WerkRepository::bearbeitbareFelder()).
+     * Nur sichtbare Felder: ausgeblendete werden beim Speichern nicht angefasst.
      * @return string[]
      */
     public static function bearbeitbareKeys(): array
@@ -341,7 +356,7 @@ final class Felder
     public static function zahlenKeys(): array
     {
         return array_column(
-            array_filter(self::alle(), static fn(array $f): bool => in_array($f['typ'], ['zahl', 'jahr', 'geld'], true)),
+            array_filter(self::definiert(), static fn(array $f): bool => in_array($f['typ'], ['zahl', 'jahr', 'geld'], true)),
             'key'
         );
     }
@@ -354,8 +369,10 @@ final class Felder
     public static function zielfelder(): array
     {
         $ergebnis = ['' => t('feld.ignorieren')];
-        foreach (self::alle() as $feld) {
-            $ergebnis[$feld['key']] = self::label($feld['key']);
+        foreach (self::definiert() as $feld) {
+            // Ausgeblendete Felder bleiben wählbar, damit beim Import keine Daten verloren gehen.
+            $ergebnis[$feld['key']] = self::label($feld['key'])
+                . (Ansicht::sichtbar($feld['key']) ? '' : ' ' . t('feld.ausgeblendet_zusatz'));
         }
         $ergebnis['bild_dateiname'] = t('feld.bild_dateiname');
         for ($n = 2; $n <= 8; $n++) {
@@ -371,7 +388,7 @@ final class Felder
      */
     public static function felder(): array
     {
-        return array_column(self::alle(), 'key');
+        return array_column(self::definiert(), 'key');
     }
 
     /**
@@ -381,7 +398,7 @@ final class Felder
     public static function autoErkennung(): array
     {
         $ergebnis = [];
-        foreach (self::alle() as $feld) {
+        foreach (self::definiert() as $feld) {
             foreach ($feld['import_alias'] as $alias) {
                 $ergebnis[$alias] = $feld['key'];
             }
@@ -412,6 +429,12 @@ final class Felder
      * @return array<string, string> key => Spaltenüberschrift
      */
     public static function exportSpalten(): array
+    {
+        return array_filter(self::alleExportSpalten(), static fn(string $k): bool => Ansicht::sichtbar($k), ARRAY_FILTER_USE_KEY);
+    }
+
+    /** @return array<string, string> alle Exportspalten unabhängig vom Feldset */
+    private static function alleExportSpalten(): array
     {
         return [
             // Historisch fixierte Reihenfolge

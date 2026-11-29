@@ -47,6 +47,12 @@ final class WerkRepository
         'werknummer'   => 'k.werknummer',
     ];
 
+    /** Filter der Werkliste als Einzelwert (Spaltenname = Parametername). */
+    public const LISTEN_FILTER = ['ort', 'maler', 'technik', 'herkunft', 'werktyp', 'format'];
+
+    /** Filter der Werkliste als Bereich: Spalte => Parameterpräfix (…_von, …_bis). */
+    public const BEREICH_FILTER = ['entstehungsjahr' => 'jahr', 'wert' => 'wert'];
+
     public function __construct(private readonly PDO $pdo)
     {
     }
@@ -95,7 +101,11 @@ final class WerkRepository
     }
 
     /**
-     * @param array{q?: string, ort?: string, maler?: string, status?: string, web_freigabe?: string, ohne_bild?: string} $filter
+     * Bedingungen der Werkliste. Spaltennamen stammen nur aus Whitelists, Werte gehen als
+     * Parameter. 'suche_felder' bestimmt, was die Suche durchsucht (Feldset); ohne Angabe
+     * gilt die Suche bis 1.2.7.
+     *
+     * @param array<string, mixed> $filter
      * @return array{0: string, 1: array}
      */
     private function where(array $filter): array
@@ -105,18 +115,36 @@ final class WerkRepository
 
         $q = trim((string) ($filter['q'] ?? ''));
         if ($q !== '') {
-            // kv_lower: umlautfähiges Kleinschreiben; % und _ im Suchtext wörtlich nehmen.
-            $muster = '%' . addcslashes(mb_strtolower($q), '%_\\') . '%';
-            $bedingungen[] = "(kv_lower(k.maler) LIKE :q ESCAPE '\\' OR kv_lower(k.titel) LIKE :q ESCAPE '\\' OR kv_lower(k.ort) LIKE :q ESCAPE '\\' OR kv_lower(k.technik) LIKE :q ESCAPE '\\' OR kv_lower(k.ankauf) LIKE :q ESCAPE '\\')";
-            $params['q'] = $muster;
+            $suchFelder = array_values(array_intersect(
+                (array) ($filter['suche_felder'] ?? ['maler', 'titel', 'ort', 'technik', 'ankauf']),
+                Ansicht::SUCH_FELDER,
+            ));
+            if ($suchFelder === []) {
+                $bedingungen[] = '0';
+            } else {
+                // kv_lower: umlautfähiges Kleinschreiben; % und _ im Suchtext wörtlich nehmen.
+                $params['q'] = '%' . addcslashes(mb_strtolower($q), '%_\\') . '%';
+                $bedingungen[] = '(' . implode(' OR ', array_map(
+                    static fn(string $f): string => "kv_lower(k.{$f}) LIKE :q ESCAPE '\\'",
+                    $suchFelder,
+                )) . ')';
+            }
         }
-        if (($filter['ort'] ?? '') !== '') {
-            $bedingungen[] = 'k.ort = :ort';
-            $params['ort'] = $filter['ort'];
+        foreach (self::LISTEN_FILTER as $feld) {
+            if (($filter[$feld] ?? '') !== '') {
+                $bedingungen[] = "k.{$feld} = :f_{$feld}";
+                $params['f_' . $feld] = $filter[$feld];
+            }
         }
-        if (($filter['maler'] ?? '') !== '') {
-            $bedingungen[] = 'k.maler = :maler';
-            $params['maler'] = $filter['maler'];
+        foreach (self::BEREICH_FILTER as $feld => $name) {
+            foreach (['von' => '>=', 'bis' => '<='] as $grenze => $op) {
+                $roh = str_replace(',', '.', trim((string) ($filter[$name . '_' . $grenze] ?? '')));
+                if ($roh !== '' && is_numeric($roh)) {
+                    // Mit Bereich fallen Werke ohne Wert heraus.
+                    $bedingungen[] = "(k.{$feld} IS NOT NULL AND k.{$feld} <> '' AND k.{$feld} {$op} :b_{$name}_{$grenze})";
+                    $params["b_{$name}_{$grenze}"] = $feld === 'entstehungsjahr' ? (int) $roh : (float) $roh;
+                }
+            }
         }
         $status = $filter['status'] ?? '';
         if ($status === 'ohne') {
@@ -134,8 +162,43 @@ final class WerkRepository
         if (!empty($filter['ohne_bild'])) {
             $bedingungen[] = 'NOT EXISTS (SELECT 1 FROM bilder b WHERE b.kunstwerk_id = k.id)';
         }
+        // In Gruppe / nicht in Gruppe. Eine unbekannte Gruppe hat keine Mitglieder: dann
+        // wirkt der Filter nicht (statt still alles oder nichts zu zeigen).
+        $gruppe = (string) ($filter['filter_gruppe'] ?? '');
+        if ($gruppe !== '' && ctype_digit($gruppe) && $this->gruppeExistiert((int) $gruppe)) {
+            $bedingungen[] = (($filter['gruppe_modus'] ?? 'in') === 'nicht_in' ? 'NOT ' : '')
+                . 'EXISTS (SELECT 1 FROM gruppe_kunstwerk fg WHERE fg.kunstwerk_id = k.id AND fg.gruppe_id = :filter_gruppe)';
+            $params['filter_gruppe'] = (int) $gruppe;
+        }
 
         return [$bedingungen ? 'WHERE ' . implode(' AND ', $bedingungen) : '', $params];
+    }
+
+    private function gruppeExistiert(int $id): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM gruppen WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetchColumn() !== false;
+    }
+
+    /** Sortierschlüssel (SORTIERUNGEN) zu einem Feldschlüssel; unbekannt: 'ort'. */
+    public static function sortierSchluessel(string $feld): string
+    {
+        $schluessel = array_search('k.' . $feld, self::SORTIERUNGEN, true);
+        return $schluessel === false ? 'ort' : (string) $schluessel;
+    }
+
+    /**
+     * Vorhandene Werte eines Listenfilters (für die Auswahl in der Filterleiste).
+     * @return string[]
+     */
+    public function werte(string $feld): array
+    {
+        if (!in_array($feld, self::LISTEN_FILTER, true)) {
+            return [];
+        }
+        return $this->pdo->query("SELECT DISTINCT {$feld} FROM kunstwerke WHERE {$feld} IS NOT NULL AND {$feld} <> '' AND geloescht_am IS NULL ORDER BY kv_lower({$feld})")
+            ->fetchAll(PDO::FETCH_COLUMN);
     }
 
     public function zaehle(array $filter): int

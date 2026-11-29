@@ -14,7 +14,11 @@ use App\Helpers;
 
 $id = (int) $werk['id'];
 $betrag = static fn($w): string => $w === null ? '' : number_format((float) $w, 2, ',', '.');
+// Felder, die das Feldset ausblendet, erscheinen nicht; ihre Werte bleiben beim Speichern erhalten.
 $feld = static function (string $name, string $label, string $wert, string $extra = '') : void {
+    if (!\App\Ansicht::sichtbar($name)) {
+        return;
+    }
     echo '<div class="feld"><label for="' . $name . '">' . Helpers::e($label) . '</label>'
         . '<input type="text" id="' . $name . '" name="' . $name . '" value="' . Helpers::e($wert) . '" ' . $extra . '></div>';
 };
