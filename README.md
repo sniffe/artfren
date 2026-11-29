@@ -119,7 +119,7 @@ The full checklist for staging and live deployment is in `RELEASE_CHECKLIST_V1_1
 3. **Upload files** – upload all version 1.2 files via FTP and overwrite everything.
    Enable **hidden files** in your FTP client.
 4. **Open any page** – database migrations run automatically. A snapshot of the old
-   database is saved beforehand (`pre-migration-*-to-11-*.sqlite`).
+   database is saved beforehand (`pre-migration-*-to-12-*.sqlite`).
 5. **Verify** – under **System**: application version `1.2.8`, schema version `12 / 12`,
    snapshot file present, completeness check clear.
 6. **Restore export permissions** for restricted users under **Administration → Users**
@@ -146,6 +146,12 @@ Windows-1252, `;`/`,`/tab) also works.
 - On re-import, works are matched by Location + Artist + Title; identical
   combinations (e.g. multiple "o.T.") are assigned in order of age. Only mapped
   columns are updated.
+- **Default values** (see "Fields and view") fill empty or missing fields of
+  **new** works only. A required column with a default value (e.g. the artist in a
+  catalogue raisonné) may be missing from the file. If a row is matched to an
+  existing work only through a default value, the preview says so – please check.
+- Fields hidden by the field set can still be mapped and imported (marked
+  "(hidden)"); their data is kept.
 - **Clean up locations** suggests spelling variants ("Top 17"/"Tio 17") and
   remembers merged spellings for future imports.
 - **Upload images** (individually or as a ZIP): the filename must match the
@@ -179,6 +185,46 @@ Works edited in the application are protected before the next table import: the
 preview lists them separately and they are only overwritten with an explicit
 checkbox. If Location, Artist or Title is changed, the import still recognises the
 work by its old name (no duplicate).
+
+New works are prefilled with the default values from "Fields and view". Fields
+the set hides do not appear in the form and stay unchanged when saving.
+
+## Fields and view (administrators)
+
+Under **Administration → Fields and view** you decide how this installation shows
+works. The setting applies everywhere: work list, detail view, editing, Excel,
+PDF and web gallery.
+
+**Choose a set**
+- **Collection** – for collectors: all fields including purchase. Work list sorted
+  by artist, filters for location and artist.
+- **Catalogue raisonné** – for artists: catalogue number instead of artist in the
+  work list, sorted by catalogue number; purchase year, bought from and purchase
+  value are hidden. Filters for location, technique and year.
+
+Hidden fields keep their data. Switching back to "Collection" shows them again.
+
+**Own labels:** enter your own term per field and language (e.g. "Location"
+instead of "Ort"). Leave the field empty to use the default shown in grey. A field
+label also becomes the export heading unless you set one there.
+
+**Default values:** new works are prefilled with these (e.g. the artist's name or
+the copyright line). You can still change them in the form. Imports use them for
+empty fields of new works. Existing works are not changed.
+
+## Work list: search, filters and pages
+
+- **Search** looks in the fields the set defines (e.g. title, technique,
+  catalogue number).
+- **Group filter:** "in group" or "not in group" plus a group. "Not in group"
+  also shows works that are in no group at all.
+- **Pages:** first, back, page numbers, next, last – or type a page number and
+  press "Go". Filters and sort order are kept.
+- On a phone the filters are folded away behind **Show filters** so the works are
+  visible at once; with an active filter they are open.
+- **Works per page in groups:** in the group view under "Sort order and filters"
+  admins choose all, 12, 24, 48 or 96 works per page for the group view and its
+  web gallery. PDF, Excel and ZIP always contain all works.
 
 ## Security
 
@@ -463,7 +509,8 @@ Under **Administration → Appearance**:
 The page **Administration → Data check** shows statistics and links to filtered lists
 for: works without an image, implausible years, empty/invalid technique, missing
 value, duplicate key combinations, missing location, missing image files and
-unassigned files in the images folder.
+unassigned files in the images folder. Since 1.2.8 also duplicate catalogue numbers (allowed, but
+listed for checking).
 
 ---
 
@@ -594,7 +641,7 @@ Die vollständige Checkliste für Staging- und Live-Deployment liegt in
 3. **Dateien hochladen** – alle Dateien der Version 1.2 per FTP hochladen und
    alles überschreiben. Im FTP-Programm **versteckte Dateien anzeigen**.
 4. **Erste Seite aufrufen** – Datenbank-Migrationen laufen automatisch. Vorher
-   wird ein Snapshot gespeichert (`pre-migration-*-to-11-*.sqlite`).
+   wird ein Snapshot gespeichert (`pre-migration-*-to-12-*.sqlite`).
 5. **Prüfen** – unter **System**: Anwendungsversion `1.2.8`, Schema-Version `12 / 12`,
    Snapshot vorhanden, Vollständigkeitsprüfung ohne Befund.
 6. **Export-Rechte** der eingeschränkten Benutzer unter **Verwaltung → Benutzer**
@@ -632,6 +679,13 @@ Orange, Grün); andere Farben werden ignoriert. CSV (UTF-8 oder Windows-1252, `;
 - Beim erneuten Import werden Werke über Ort + Maler + Titel wiedererkannt;
   gleiche Kombinationen (z. B. mehrere „o.T.") werden der Reihe nach
   zugeordnet. Nur zugeordnete Spalten werden aktualisiert.
+- **Standardwerte** (siehe „Felder und Ansicht“) füllen leere oder fehlende
+  Felder nur bei **neuen** Werken. Eine Pflichtspalte mit Standardwert (z. B. der
+  Künstler im Werkverzeichnis) darf in der Datei fehlen. Wird eine Zeile nur
+  über einen Standardwert einem bestehenden Werk zugeordnet, sagt die Vorschau
+  das – bitte prüfen.
+- Felder, die das Feldset ausblendet, lassen sich trotzdem zuordnen und
+  importieren (Zusatz „(ausgeblendet)“); ihre Daten bleiben erhalten.
 - **Orte bereinigen** schlägt Tippvarianten vor („Top 17"/„Tio 17") und merkt
   sich zusammengeführte Schreibweisen für künftige Importe.
 - **Bilder hochladen** (einzeln oder als ZIP): Der Dateiname muss der Spalte
@@ -686,6 +740,51 @@ Im Programm bearbeitete Werke sind vor dem nächsten Tabellen-Import
 geschützt: Die Vorschau listet sie gesondert, überschrieben werden sie nur mit
 ausdrücklichem Häkchen. Werden Ort, Maler oder Titel geändert, erkennt der
 Import das Werk über den alten Namen trotzdem wieder (kein Duplikat).
+
+Neue Werke sind mit den Standardwerten aus „Felder und Ansicht“ vorbelegt.
+Felder, die das Set ausblendet, erscheinen nicht im Formular und bleiben beim
+Speichern unverändert.
+
+## Felder und Ansicht (Administratoren)
+
+Unter **Verwaltung → Felder und Ansicht** legst du fest, wie diese Installation
+Werke zeigt. Die Einstellung gilt überall: Werkliste, Detailansicht,
+Bearbeiten, Excel, PDF und Web-Galerie.
+
+**Set wählen**
+- **Sammlung** – für Sammler: alle Felder mit Ankauf. Werkliste nach Künstler
+  sortiert, Filter nach Ort und Künstler.
+- **Werkverzeichnis** – für Künstler: Werksnummer statt Künstler in der
+  Werkliste, nach Werksnummer sortiert; Ankaufsjahr, Gekauft von und
+  Ankaufswert sind ausgeblendet. Filter nach Standort, Technik und Jahr.
+
+Ausgeblendete Felder behalten ihre Daten. Wer zurück auf „Sammlung“ wechselt,
+sieht sie wieder.
+
+**Eigene Beschriftungen:** je Feld und Sprache einen eigenen Begriff eintragen
+(z. B. „Standort“ statt „Ort“). Leer lassen heißt: der grau angezeigte
+Standard gilt. Eine Feldbeschriftung gilt auch als Export-Überschrift, solange
+dort nichts Eigenes steht.
+
+**Standardwerte:** Damit werden neue Werke vorbelegt (z. B. der Name des
+Künstlers oder der Copyright-Vermerk). Im Formular lassen sie sich ändern. Der
+Import setzt sie bei leeren Feldern neuer Werke ein. Bestehende Werke bleiben
+unverändert.
+
+## Werkliste: Suche, Filter und Seiten
+
+- **Suche** durchsucht die Felder, die das Set vorsieht (z. B. Titel, Technik,
+  Werksnummer).
+- **Gruppenfilter:** „in Gruppe“ oder „nicht in Gruppe“ und dazu eine Gruppe.
+  „Nicht in Gruppe“ zeigt auch Werke, die in gar keiner Gruppe sind.
+- **Seiten:** erste, zurück, Seitenzahlen, weiter, letzte – oder eine
+  Seitenzahl eintippen und „Los“. Filter und Sortierung bleiben erhalten.
+- Am Handy sind die Filter hinter **Filter einblenden** eingeklappt, damit die
+  Werke gleich sichtbar sind; mit aktivem Filter sind sie offen.
+- **Werke pro Seite in Gruppen:** In der Gruppenansicht unter „Sortierung und
+  Filter“ wählt der Admin alle, 12, 24, 48 oder 96 Werke je Seite für die
+  Gruppenansicht und ihre Web-Galerie. PDF, Excel und ZIP enthalten immer alle
+  Werke.
 
 ## System (nur Administratoren)
 
@@ -1008,4 +1107,5 @@ Unter **Verwaltung → Erscheinungsbild** lassen sich einstellen:
 Die Seite **Verwaltung → Datenprüfung** zeigt Statistiken und Links zu Filtern
 für: Werke ohne Bild, implausible Jahreszahlen, leere/ungültige Technik,
 fehlenden Wert, doppelte Schlüssel-Kombinationen, fehlenden Ort, fehlende
-Bilddateien und nicht zugeordnete Dateien im Bilder-Ordner.
+Bilddateien und nicht zugeordnete Dateien im Bilder-Ordner. Seit 1.2.8 auch
+doppelte Werksnummern (erlaubt, aber zur Kontrolle aufgelistet).
